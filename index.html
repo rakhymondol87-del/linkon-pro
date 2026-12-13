@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0E0E12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="থাম্বনেইল স্টুডিও">
+<title>থাম্বনেইল স্টুডিও</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230E0E12'/%3E%3Crect y='46' width='64' height='6' fill='%23FFD60A'/%3E%3Crect x='10' y='12' width='30' height='10' fill='%23D90429'/%3E%3Crect x='10' y='28' width='44' height='8' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@700&family=Anek+Bangla:wght@800&family=Baloo+Da+2:wght@800&family=Noto+Serif+Bengali:wght@800&family=Galada&family=Atma:wght@700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0E0E12; --panel: #1A1A21; --panel2: #24242D; --line: #34343F; --fg: #F4F4F8; --muted: #A2A2B2;
+  --accent: #00D1FF; --on-accent: #001018; --danger: #FF5470; --focus: #FFD60A;
+  --font: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.4;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; height: 100dvh; overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px);
+}
+button { font: inherit; color: inherit; }
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
+.top h1 { margin: 0; font-size: 17px; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill { min-height: 40px; padding: 4px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); font-weight: 700; cursor: pointer; }
+.pill.go { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pill[disabled] { opacity: .4; }
+.ib { width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+.ib[disabled] { opacity: .35; }
+#area { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 12px; overflow: hidden; }
+.cvwrap { line-height: 0; box-shadow: 0 0 0 1px var(--line), 0 8px 30px rgba(0,0,0,.5); }
+canvas#cv { display: block; touch-action: none; cursor: grab; }
+#toast { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff; padding: 6px 14px; border-radius: 16px; font-size: 13px; max-width: 90%; text-align: center; pointer-events: none; }
+#strip { display: flex; gap: 6px; padding: 6px 12px; overflow-x: auto; scrollbar-width: none; }
+#strip::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 34px; padding: 2px 12px; border-radius: 17px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.chip[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+#sheet { background: var(--panel); border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; max-height: 44vh; overflow: hidden; display: flex; flex-direction: column; }
+#sheet[hidden] { display: none; }
+.sh-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; }
+.sh-head h2 { margin: 0; font-size: 15px; flex: 1; }
+.sh-body { overflow-y: auto; padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
+#tools { display: flex; gap: 2px; padding: 4px 6px; overflow-x: auto; background: var(--bg); border-top: 1px solid var(--line); scrollbar-width: none; }
+#tools::-webkit-scrollbar { display: none; }
+.tool { flex: 0 0 auto; min-width: 64px; min-height: 58px; padding: 6px 8px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; cursor: pointer; border-radius: 10px; color: var(--fg); }
+.tool[aria-pressed="true"] { color: var(--accent); background: var(--panel); }
+.tool.danger { color: var(--danger); }
+.tool[disabled] { opacity: .35; }
+.tool svg { width: 24px; height: 24px; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fld { display: block; min-width: 0; }
+.fld > .n { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+input[type=range] { width: 100%; min-height: 30px; accent-color: var(--accent); }
+input[type=text], textarea, select { width: 100%; font: inherit; color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; min-height: 42px; }
+textarea { min-height: 76px; resize: vertical; }
+input[type=color] { width: 44px; height: 38px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); flex: 0 0 auto; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sw { width: 30px; height: 30px; border-radius: 15px; border: 2px solid var(--line); padding: 0; cursor: pointer; flex: 0 0 auto; }
+.sw[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+.btn { min-height: 40px; padding: 4px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; font-weight: 700; }
+.btn.pri { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.btn.on { border-color: var(--accent); color: var(--accent); }
+.btn[disabled] { opacity: .4; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+.gi { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; font-size: 12px; min-width: 0; }
+.gi[aria-pressed="true"] { border-color: var(--accent); }
+.gi canvas { max-width: 100%; border-radius: 4px; }
+.emo { font-size: 26px; line-height: 1; padding: 8px 0; }
+.lrow { display: flex; align-items: center; gap: 6px; }
+.lrow .main { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint { margin: 0; color: var(--muted); font-size: 13px; }
+.bar { height: 8px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; }
+#fm { position: absolute; display: flex; gap: 4px; padding: 4px; background: rgba(20,20,26,.96); border: 1px solid var(--line); border-radius: 22px; z-index: 5; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+#fm button { min-height: 36px; padding: 2px 12px; border-radius: 18px; border: 0; background: var(--panel2); font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+#fm button.d { background: var(--danger); color: #1a0008; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>থাম্বনেইল স্টুডিও</h1>
+  <button class="ib" id="undo" type="button" aria-label="আগের অবস্থায় ফিরুন" disabled></button>
+  <button class="ib" id="redo" type="button" aria-label="আবার করুন" disabled></button>
+  <button class="pill" id="fmtBtn" type="button" aria-label="থাম্বনেইলের মাপ বদলান">৯:১৬</button>
+  <button class="pill go" id="exportBtn" type="button">এক্সপোর্ট</button>
+</header>
+<main id="area"><div class="cvwrap"><canvas id="cv" aria-label="থাম্বনেইল ক্যানভাস"></canvas></div><div id="fm" hidden></div><div id="toast" hidden></div></main>
+<div id="strip" aria-label="স্তরগুলো"></div>
+<section id="sheet" hidden aria-label="সেটিং"><div class="sh-head"><h2 id="shTitle"></h2><button class="btn pri" id="shDone" type="button">হয়েছে</button></div><div class="sh-body" id="shBody"></div></section>
+<nav id="tools" aria-label="টুল"></nav>
+<input type="file" id="photoIn" accept="image/*" multiple hidden>
+
+<script>
+(function () {
+  'use strict';
+  /* ================= constants ================= */
+  var FONTS = {
+    hind:  { name: '"Hind Siliguri"', w: 700, label: 'সাধারণ' },
+    anek:  { name: '"Anek Bangla"', w: 800, label: 'মোটা' },
+    baloo: { name: '"Baloo Da 2"', w: 800, label: 'গোল' },
+    serif: { name: '"Noto Serif Bengali"', w: 800, label: 'কাগজ' },
+    galada:{ name: '"Galada"', w: 400, label: 'হাতের' },
+    atma:  { name: '"Atma"', w: 700, label: 'মজার' }
+  };
+  var FXS = { plain: 'সাধারণ', shadow: 'ছায়া', outline: 'আউটলাইন', glow: 'গ্লো' };
+  var DIM = { reels: { w: 1080, h: 1920, name: 'reels', label: '৯:১৬' }, yt: { w: 1280, h: 720, name: 'youtube', label: '১৬:৯' } };
+  var RES = { '4k': 2160, '2k': 1440, 'hd': 1080 };
+  var YT_LIMIT = 2 * 1024 * 1024 - 20000;
+  var SW = ['#FFFFFF', '#FFD60A', '#FF9F1C', '#D90429', '#FF4D9D', '#8B5CF6', '#2563EB', '#00D1FF', '#22C55E', '#05143F', '#000000'];
+  var PALETTES = [
+    { n: 'নেভি-হলুদ', panel: '#05143F', accent: '#FFD60A', text: '#FFFFFF', hl: '#FFD60A', tagBg: '#D90429', tagText: '#FFFFFF' },
+    { n: 'লাল-সাদা', panel: '#B3001B', accent: '#FFFFFF', text: '#FFFFFF', hl: '#FFE45C', tagBg: '#000000', tagText: '#FFFFFF' },
+    { n: 'হলুদ-নেভি', panel: '#FFD60A', accent: '#05143F', text: '#05143F', hl: '#C1001E', tagBg: '#05143F', tagText: '#FFFFFF' },
+    { n: 'কালো-আকাশি', panel: '#0B0B0F', accent: '#00D1FF', text: '#FFFFFF', hl: '#00D1FF', tagBg: '#00D1FF', tagText: '#001018' },
+    { n: 'সবুজ', panel: '#064E3B', accent: '#34D399', text: '#FFFFFF', hl: '#FDE047', tagBg: '#F59E0B', tagText: '#111111' },
+    { n: 'বেগুনি', panel: '#3B0764', accent: '#E879F9', text: '#FFFFFF', hl: '#FDE047', tagBg: '#E879F9', tagText: '#2E0640' },
+    { n: 'কমলা', panel: '#C2410C', accent: '#FFF7ED', text: '#FFFFFF', hl: '#FEF08A', tagBg: '#7C2D12', tagText: '#FFFFFF' },
+    { n: 'নীল-সাদা', panel: '#1D4ED8', accent: '#FFFFFF', text: '#FFFFFF', hl: '#FDE047', tagBg: '#DC2626', tagText: '#FFFFFF' },
+    { n: 'গোলাপি', panel: '#BE185D', accent: '#FBCFE8', text: '#FFFFFF', hl: '#FDE047', tagBg: '#111827', tagText: '#FFFFFF' },
+    { n: 'টিল', panel: '#0F766E', accent: '#99F6E4', text: '#FFFFFF', hl: '#FDE047', tagBg: '#0B0B0F', tagText: '#FFFFFF' },
+    { n: 'সাদা-কালো', panel: '#FFFFFF', accent: '#111111', text: '#111111', hl: '#D90429', tagBg: '#111111', tagText: '#FFFFFF' },
+    { n: 'সোনালি', panel: '#111111', accent: '#D4AF37', text: '#FFFFFF', hl: '#D4AF37', tagBg: '#D4AF37', tagText: '#111111' }
+  ];
+  var FILTERS = {
+    none: ['আসল', ''], vivid: ['ভিভিড', 'saturate(1.5) contrast(1.1)'], warm: ['উষ্ণ', 'sepia(0.3) saturate(1.3)'],
+    cool: ['ঠান্ডা', 'hue-rotate(-12deg) saturate(1.1)'], bw: ['সাদা-কালো', 'grayscale(1) contrast(1.1)'],
+    drama: ['নাটকীয়', 'contrast(1.35) saturate(1.2) brightness(0.92)'], fade: ['ফেড', 'contrast(0.88) brightness(1.1) saturate(0.8)'],
+    sepia: ['সেপিয়া', 'sepia(0.8)']
+  };
+  var SHAPES = { rect: 'বক্স', round: 'গোল কোণ', ellipse: 'গোল', skew: 'হেলানো', ribbon: 'ফিতা', pentagon: 'ট্যাগ', burst: 'বার্স্ট', star: 'তারা', triangle: 'ত্রিভুজ', arrow: 'তীর' };
+  var EMOJIS = ['🔥', '🚨', '⚠️', '❗', '❓', '😱', '😡', '😢', '👀', '💥', '📢', '✅', '❌', '⭐', '👉', '👈', '👆', '👇', '🔴', '🟡', '💰', '🏥', '🚓', '🚑', '🏛️', '⚽', '🏏', '🌧️', '🔊', '📍', '🎥', '📸'];
+  var BADGES = [
+    ['ব্রেকিং নিউজ', '#D90429', '#FFFFFF', 'hind'], ['এক্সক্লুসিভ', '#FFD60A', '#05143F', 'anek'], ['লাইভ', '#D90429', '#FFFFFF', 'anek'],
+    ['সিসিটিভি ফুটেজ', '#000000', '#FFFFFF', 'hind'], ['ভিডিও', '#2563EB', '#FFFFFF', 'hind'], ['বিস্তারিত কমেন্টে', '#22C55E', '#052E16', 'hind'],
+    ['সরাসরি', '#8B5CF6', '#FFFFFF', 'baloo'], ['ভাইরাল', '#FF4D9D', '#FFFFFF', 'atma'], ['আজকের খবর', '#FFFFFF', '#05143F', 'serif']
+  ];
+  var ICON = {
+    photo: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+    text: '<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+    frame: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 14h18"/>',
+    badge: '<path d="M3 7h13l5 5-5 5H3z"/>',
+    shape: '<rect x="3" y="11" width="10" height="10"/><circle cx="16" cy="8" r="5"/>',
+    sticker: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9.5v.5M15 9.5v.5"/>',
+    bg: '<path d="M12 3c4 5 7 8 7 11a7 7 0 0 1-14 0c0-3 3-6 7-11z"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+    auto: '<path d="M4 20L16 8M14 3l1 2.2 2.2 1-2.2 1L14 9.4l-1-2.2-2.2-1 2.2-1zM19 12l.7 1.3 1.3.7-1.3.7L19 16l-.7-1.3-1.3-.7 1.3-.7z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+    color: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>',
+    font: '<path d="M4 20l6-16 6 16M6.5 14h7M19 8v12"/>',
+    fx: '<path d="M12 3l2.5 6 6.5.5-5 4.3 1.6 6.4L12 16.8 6.4 20.2 8 13.8 3 9.5l6.5-.5z"/>',
+    cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8l11 9M8.5 16l11-9"/>',
+    filter: '<circle cx="9" cy="9" r="6"/><circle cx="15" cy="15" r="6"/>',
+    adjust: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    mask: '<circle cx="12" cy="12" r="8"/><rect x="8" y="8" width="8" height="8"/>',
+    move: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    border: '<rect x="4" y="4" width="16" height="16" rx="3"/><rect x="8" y="8" width="8" height="8" rx="1"/>',
+    undo: '<path d="M9 7L4 12l5 5M4 12h10a6 6 0 0 1 0 12"/>',
+    redo: '<path d="M15 7l5 5-5 5M20 12H10a6 6 0 0 0 0 12"/>'
+  };
+  function ico(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON[n] || '') + '</svg>'; }
+
+  /* ================= helpers ================= */
+  var $ = function (id) { return document.getElementById(id); };
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag), k;
+    for (k in (attrs || {})) {
+      var v = attrs[k];
+      if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'cls') e.className = v;
+      else if (k === 'on') { for (var ev in v) e.addEventListener(ev, v[ev]); } else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function bn(v) { return String(v).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function shade(hex, amt) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function f(c) { return clamp(Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt), 0, 255); }
+    return '#' + [f(r), f(g), f(b)].map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  var toastT = 0;
+  function toast(t, ms) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(function () { e.hidden = true; }, ms || 2200); }
+  function fontStr(key, size) { var f = FONTS[key] || FONTS.hind; return f.w + ' ' + size + 'px ' + f.name + ', "Noto Sans Bengali", sans-serif'; }
+  function loadFont(key, str) {
+    var f = FONTS[key] || FONTS.hind;
+    return (document.fonts && document.fonts.load) ? document.fonts.load(f.w + ' 40px ' + f.name, str || 'অআক').catch(function () {}) : Promise.resolve();
+  }
+  var FILTER_OK = (function () { try { return 'filter' in document.createElement('canvas').getContext('2d'); } catch (e) { return false; } })();
+
+  /* ================= state ================= */
+  var cv = $('cv'), cx = cv.getContext('2d'), mc = document.createElement('canvas').getContext('2d');
+  var imgs = {}, imgUrls = {}, cuts = {}, origs = {}, cutVer = {}, cutHist = {}, procs = {}, nextId = 1;
+  var S = { fmt: 'reels', bg: { c1: '#0A2A8F', c2: '#05143F', grad: false, ang: 90 }, layers: [], sel: null, frame: null, safe: false };
+  var C = { tag: 'সিসিটিভি ফুটেজ', headline: 'ফার্মেসিতে সুযোগ বুঝে এক বক্স মেরিল সরিয়ে নিলেন এই ব্যক্তি!', hl: '', brand: 'বিশ্ব দর্পণ', pal: 0, grad: false, design: 0 };
+  try { var sv = JSON.parse(localStorage.getItem('tsContent3') || 'null'); if (sv) { C.tag = sv.tag != null ? sv.tag : C.tag; C.brand = sv.brand != null ? sv.brand : C.brand; C.pal = sv.pal || 0; C.grad = !!sv.grad; } } catch (e) {}
+  function saveC() { try { localStorage.setItem('tsContent3', JSON.stringify({ tag: C.tag, brand: C.brand, pal: C.pal, grad: C.grad })); } catch (e) {} }
+  var hist = [], hpos = -1, sheet = null, etool = null, ebrush = 8, etol = 30, brushPos = null, guide = { x: false, y: false };
+  function dim() { return DIM[S.fmt]; }
+  function selL() { for (var i = 0; i < S.layers.length; i++) if (S.layers[i].id === S.sel) return S.layers[i]; return null; }
+  function byId(id) { for (var i = 0; i < S.layers.length; i++) if (S.layers[i].id === id) return S.layers[i]; return null; }
+
+  /* ================= layer factories ================= */
+  function newText(o) {
+    var L = { id: nextId++, type: 'text', x: 0.5, y: 0.5, sz: 0.07, t: 'নতুন লেখা', color: '#FFFFFF', tg: false, tc2: '#FFD60A', font: 'hind', fx: 'plain', c2: '#000000', ow: 0.14,
+      bgOn: false, bgc: '#D90429', bgr: 0, align: 'center', rot: 0, op: 1, hide: false, lock: false };
+    for (var k in (o || {})) L[k] = o[k];
+    return L;
+  }
+  function newShape(kind, o) {
+    var L = { id: nextId++, type: 'shape', kind: kind, x: 0.5, y: 0.5, w: 0.4, ar: 0.5, fill: '#D90429', grad: false, fill2: '#7A0017', ang: 90, rad: 0.2, bw: 0, bc: '#FFFFFF', shadow: false, rot: 0, op: 1, hide: false, lock: false };
+    if (kind === 'ellipse' || kind === 'star' || kind === 'burst') L.ar = 1;
+    if (kind === 'round') L.rad = 0.3;
+    for (var k in (o || {})) L[k] = o[k];
+    return L;
+  }
+  function newImage(imgId, nw, nh, o) {
+    var L = { id: nextId++, type: 'image', imgId: imgId, x: 0.5, y: 0.5, w: 0.5, ar: nh / nw, rot: 0, op: 1, flip: false, mask: 'rect', rad: 0, bw: 0, bc: '#FFFFFF', shadow: false,
+      outW: 0, outC: '#FFFFFF', filter: 'none', adj: { b: 0, c: 0, s: 0, w: 0, bl: 0, sh: 0 }, bg: false, hide: false, lock: false };
+    for (var k in (o || {})) L[k] = o[k];
+    return L;
+  }
+  function cover(L) { var d = dim(); L.w = Math.max(1, d.h / (L.ar * d.w)); L.x = 0.5; L.y = 0.5; L.rot = 0; }
+
+  /* ================= geometry ================= */
+  function box(L, W, H) {
+    if (L.type === 'text') {
+      var size = L.sz * W, lines = String(L.t).split('\n'), tw = 0;
+      mc.font = fontStr(L.font, size);
+      lines.forEach(function (l) { tw = Math.max(tw, mc.measureText(l).width); });
+      var pad = L.bgOn ? size * 0.35 : 0, lh = size * 1.3, vpad = L.bgOn ? size * 0.3 : 0;
+      return { w: Math.max(tw + pad * 2, size * 0.6), h: lines.length * lh + vpad, pad: pad, lh: lh, size: size, lines: lines, vpad: vpad };
+    }
+    var w = L.w * W; return { w: w, h: w * L.ar };
+  }
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+    ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h);
+    ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+  }
+  function poly(ctx, pts) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); }
+  function shapePath(ctx, L, w, ht) {
+    var k = L.kind, a = w / 2, b = ht / 2;
+    if (k === 'rect') rr(ctx, -a, -b, w, ht, 0);
+    else if (k === 'round') rr(ctx, -a, -b, w, ht, L.rad * Math.min(w, ht));
+    else if (k === 'ellipse') { ctx.beginPath(); ctx.ellipse(0, 0, a, b, 0, 0, Math.PI * 2); }
+    else if (k === 'skew') { var o = ht * 0.35; poly(ctx, [[-a + o, -b], [a, -b], [a - o, b], [-a, b]]); }
+    else if (k === 'ribbon') poly(ctx, [[-a, -b], [a, -b], [a - ht * 0.3, 0], [a, b], [-a, b]]);
+    else if (k === 'pentagon') poly(ctx, [[-a, -b], [a - ht * 0.45, -b], [a, 0], [a - ht * 0.45, b], [-a, b]]);
+    else if (k === 'triangle') poly(ctx, [[0, -b], [a, b], [-a, b]]);
+    else if (k === 'arrow') poly(ctx, [[-a, -ht * 0.2], [w * 0.1, -ht * 0.2], [w * 0.1, -b], [a, 0], [w * 0.1, b], [w * 0.1, ht * 0.2], [-a, ht * 0.2]]);
+    else if (k === 'star' || k === 'burst') {
+      var n = k === 'star' ? 5 : 16, inner = k === 'star' ? 0.42 : 0.84, pts = [];
+      for (var i = 0; i < n * 2; i++) { var r = i % 2 ? inner : 1, ang = -Math.PI / 2 + i * Math.PI / n; pts.push([Math.cos(ang) * a * r, Math.sin(ang) * b * r]); }
+      poly(ctx, pts);
+    } else rr(ctx, -a, -b, w, ht, 0);
+  }
+  function lgrad(ctx, w, ht, c1, c2, ang) {
+    var r = ang * Math.PI / 180, dx = Math.cos(r) * w / 2, dy = Math.sin(r) * ht / 2;
+    var g = ctx.createLinearGradient(-dx, -dy, dx, dy); g.addColorStop(0, c1); g.addColorStop(1, c2); return g;
+  }
+
+  /* ================= image processing ================= */
+  function natSize(src) { return { w: src.naturalWidth || src.width, h: src.naturalHeight || src.height }; }
+  function pixelAdjust(tx, w, ht, a, f) {
+    var id = tx.getImageData(0, 0, w, ht), d = id.data, br = 1 + a.b / 100, co = 1 + a.c / 100, sa = 1 + a.s / 100, gray = f === 'bw';
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i], g = d[i + 1], b = d[i + 2], l = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (gray) { r = g = b = l; } else { r = l + (r - l) * sa; g = l + (g - l) * sa; b = l + (b - l) * sa; }
+      d[i] = clamp(((r * br) - 128) * co + 128, 0, 255); d[i + 1] = clamp(((g * br) - 128) * co + 128, 0, 255); d[i + 2] = clamp(((b * br) - 128) * co + 128, 0, 255);
+    }
+    tx.putImageData(id, 0, 0);
+  }
+  function sharpen(tx, w, ht, amt) {
+    var id = tx.getImageData(0, 0, w, ht), s = id.data, o = new Uint8ClampedArray(s.length), a = amt / 100 * 0.8, c = 1 + 4 * a;
+    for (var y = 0; y < ht; y++) for (var x = 0; x < w; x++) {
+      var i = (y * w + x) * 4;
+      if (x === 0 || y === 0 || x === w - 1 || y === ht - 1) { o[i] = s[i]; o[i + 1] = s[i + 1]; o[i + 2] = s[i + 2]; o[i + 3] = s[i + 3]; continue; }
+      for (var ch = 0; ch < 3; ch++) o[i + ch] = c * s[i + ch] - a * (s[i + ch - 4] + s[i + ch + 4] + s[i + ch - w * 4] + s[i + ch + w * 4]);
+      o[i + 3] = s[i + 3];
+    }
+    id.data.set(o); tx.putImageData(id, 0, 0);
+  }
+  function filterString(L, maxSide) {
+    var a = L.adj, parts = [];
+    if (FILTERS[L.filter] && FILTERS[L.filter][1]) parts.push(FILTERS[L.filter][1]);
+    if (a.b) parts.push('brightness(' + (1 + a.b / 100) + ')');
+    if (a.c) parts.push('contrast(' + (1 + a.c / 100) + ')');
+    if (a.s) parts.push('saturate(' + (1 + a.s / 100) + ')');
+    if (a.bl) parts.push('blur(' + (a.bl * 0.001 * maxSide).toFixed(1) + 'px)');
+    return parts.join(' ');
+  }
+  function procFor(L) {
+    var base = cuts[L.id] || imgs[L.imgId];
+    if (!base) return null;
+    var n = natSize(base), a = L.adj || {}, has = (L.filter && L.filter !== 'none') || a.b || a.c || a.s || a.w || a.bl || a.sh || L.outW > 0;
+    if (!has) return { src: base, cw: n.w, ch: n.h, bw: n.w, bh: n.h };
+    var key = JSON.stringify([L.filter, a, L.outW, L.outC, cutVer[L.id] || 0, L.imgId]);
+    var P = procs[L.id];
+    if (P && P.key === key) return P;
+    var cap = a.sh ? 3072 : 4096, sc = Math.min(1, cap / Math.max(n.w, n.h)), w = Math.max(1, Math.round(n.w * sc)), ht = Math.max(1, Math.round(n.h * sc));
+    var m = L.outW > 0 ? Math.round(L.outW * Math.max(w, ht)) : 0;
+    var t = document.createElement('canvas'); t.width = w; t.height = ht; var tx = t.getContext('2d');
+    var fs = filterString(L, Math.max(w, ht));
+    if (fs && FILTER_OK) { tx.filter = fs; tx.drawImage(base, 0, 0, w, ht); tx.filter = 'none'; }
+    else { tx.drawImage(base, 0, 0, w, ht); if (fs) pixelAdjust(tx, w, ht, a, L.filter); }
+    if (a.w) { tx.save(); tx.globalCompositeOperation = 'source-atop'; tx.fillStyle = a.w > 0 ? 'rgba(255,120,0,' + (a.w / 100 * 0.25) + ')' : 'rgba(0,120,255,' + (-a.w / 100 * 0.25) + ')'; tx.fillRect(0, 0, w, ht); tx.restore(); }
+    if (a.sh) sharpen(tx, w, ht, a.sh);
+    var c = document.createElement('canvas'); c.width = w + 2 * m; c.height = ht + 2 * m; var x = c.getContext('2d');
+    if (m > 0) {
+      var s = document.createElement('canvas'); s.width = w; s.height = ht; var sx = s.getContext('2d');
+      sx.drawImage(t, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = L.outC; sx.fillRect(0, 0, w, ht);
+      [m, m * 0.5].forEach(function (rad) { for (var k = 0; k < 24; k++) { var an = k * Math.PI / 12; x.drawImage(s, m + Math.cos(an) * rad, m + Math.sin(an) * rad); } });
+    }
+    x.drawImage(t, m, m);
+    P = { key: key, src: c, cw: c.width, ch: c.height, bw: w, bh: ht }; procs[L.id] = P; return P;
+  }
+
+  /* ================= drawing ================= */
+  function bgFill(ctx, W, H) {
+    var b = S.bg;
+    if (b.grad) { ctx.save(); ctx.translate(W / 2, H / 2); ctx.fillStyle = lgrad(ctx, W, H, b.c1, b.c2, b.ang); ctx.fillRect(-W / 2, -H / 2, W, H); ctx.restore(); }
+    else { ctx.fillStyle = b.c1; ctx.fillRect(0, 0, W, H); }
+  }
+  function drawLayer(ctx, L, W, H) {
+    if (L.hide) return;
+    var b = box(L, W, H);
+    ctx.save();
+    ctx.translate(L.x * W, L.y * H); ctx.rotate(L.rot * Math.PI / 180); ctx.globalAlpha = L.op;
+    if (L.type === 'text') {
+      if (L.bgOn) { ctx.fillStyle = L.bgc; if (L.bgr > 0) { rr(ctx, -b.w / 2, -b.h / 2, b.w, b.h, L.bgr * b.h); ctx.fill(); } else ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); }
+      ctx.font = fontStr(L.font, b.size); ctx.textBaseline = 'middle'; ctx.textAlign = L.align;
+      var tx = L.align === 'left' ? -b.w / 2 + b.pad : L.align === 'right' ? b.w / 2 - b.pad : 0;
+      b.lines.forEach(function (line, i) {
+        var ty = -b.h / 2 + b.vpad / 2 + b.lh * (i + 0.5) + b.size * 0.03;
+        if (L.fx === 'outline') { ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, b.size * L.ow); ctx.strokeStyle = L.c2; ctx.strokeText(line, tx, ty); ctx.restore(); }
+        ctx.save();
+        if (L.fx === 'shadow') { ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = b.size * 0.12; ctx.shadowOffsetX = b.size * 0.05; ctx.shadowOffsetY = b.size * 0.06; }
+        if (L.fx === 'glow') { ctx.shadowColor = L.c2; ctx.shadowBlur = b.size * 0.3; }
+        if (L.tg) { var g = ctx.createLinearGradient(0, -b.h / 2, 0, b.h / 2); g.addColorStop(0, L.color); g.addColorStop(1, L.tc2); ctx.fillStyle = g; } else ctx.fillStyle = L.color;
+        ctx.fillText(line, tx, ty); ctx.restore();
+      });
+    } else if (L.type === 'image') {
+      var P = procFor(L);
+      if (P) {
+        if (L.flip) ctx.scale(-1, 1);
+        var dw = b.w * P.cw / P.bw, dh = b.h * P.ch / P.bh;
+        if (L.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = W * 0.02; ctx.shadowOffsetY = W * 0.008; }
+        ctx.save();
+        if (L.mask === 'circle') { ctx.beginPath(); ctx.ellipse(0, 0, b.w / 2, b.h / 2, 0, 0, Math.PI * 2); ctx.clip(); }
+        else if (L.rad > 0) { rr(ctx, -b.w / 2, -b.h / 2, b.w, b.h, L.rad * Math.min(b.w, b.h)); ctx.clip(); }
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(P.src, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+        if (L.bw > 0) {
+          var lw = L.bw * W; ctx.shadowColor = 'transparent'; ctx.lineWidth = lw; ctx.strokeStyle = L.bc;
+          if (L.mask === 'circle') { ctx.beginPath(); ctx.ellipse(0, 0, b.w / 2 - lw / 2, b.h / 2 - lw / 2, 0, 0, Math.PI * 2); }
+          else rr(ctx, -b.w / 2 + lw / 2, -b.h / 2 + lw / 2, b.w - lw, b.h - lw, Math.max(0, L.rad * Math.min(b.w, b.h) - lw / 2));
+          ctx.stroke();
+        }
+      }
+    } else if (L.type === 'shape') {
+      if (L.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = W * 0.015; ctx.shadowOffsetY = W * 0.006; }
+      if (L.fill) { ctx.fillStyle = L.grad ? lgrad(ctx, b.w, b.h, L.fill, L.fill2, L.ang) : L.fill; shapePath(ctx, L, b.w, b.h); ctx.fill(); }
+      if (L.bw > 0) { ctx.shadowColor = 'transparent'; ctx.lineWidth = L.bw * W; ctx.strokeStyle = L.bc; ctx.lineJoin = 'round'; shapePath(ctx, L, b.w, b.h); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  function drawLayers(ctx, layers, W, H) { layers.forEach(function (L) { drawLayer(ctx, L, W, H); }); }
+  function curK() { return cv.getBoundingClientRect().width / dim().w || 1; }
+  function handles(L) {
+    var d = dim(), b = box(L, d.w, d.h), k = curK(), r = L.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), ox = L.x * d.w, oy = L.y * d.h;
+    function wp(lx, ly) { return { x: ox + lx * c - ly * s, y: oy + lx * s + ly * c }; }
+    return { b: b, k: k, c: { x: ox, y: oy }, scale: wp(b.w / 2, b.h / 2), rot: wp(0, -b.h / 2 - 38 / k) };
+  }
+  function drawSel(ctx, L) {
+    var d = dim(), hh = handles(L), k = hh.k, b = hh.b;
+    ctx.save(); ctx.translate(L.x * d.w, L.y * d.h); ctx.rotate(L.rot * Math.PI / 180);
+    ctx.strokeStyle = '#00D1FF'; ctx.lineWidth = 2 / k; ctx.setLineDash([8 / k, 6 / k]); ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.setLineDash([]);
+    if (!etool) {
+      ctx.beginPath(); ctx.moveTo(0, -b.h / 2); ctx.lineTo(0, -b.h / 2 - 38 / k); ctx.stroke();
+      ctx.fillStyle = '#FFFFFF'; ctx.lineWidth = 2.5 / k;
+      ctx.beginPath(); ctx.arc(0, -b.h / 2 - 38 / k, 13 / k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(b.w / 2, b.h / 2, 13 / k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawScene(ctx, W, H, ui) {
+    bgFill(ctx, W, H); drawLayers(ctx, S.layers, W, H);
+    if (!ui) return;
+    var L = selL(), k = curK();
+    if (L) drawSel(ctx, L);
+    ctx.save(); ctx.lineWidth = 2 / k;
+    if (guide.x || guide.y) { ctx.strokeStyle = 'rgba(255,0,120,0.9)'; ctx.beginPath(); if (guide.x) { ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); } if (guide.y) { ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); } ctx.stroke(); }
+    if (S.safe && S.fmt === 'reels') {
+      var gh = W * 4 / 3, y0 = (H - gh) / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, W, y0); ctx.fillRect(0, y0 + gh, W, H - y0 - gh);
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.setLineDash([10 / k, 8 / k]); ctx.strokeRect(0, y0, W, gh);
+      ctx.fillStyle = 'rgba(255,214,10,0.18)'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+    }
+    if (etool && brushPos && L && L.type === 'image') {
+      var b = box(L, W, H); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2 / k; ctx.beginPath(); ctx.arc(brushPos.x, brushPos.y, etool === 'wand' ? 14 / k : ebrush / 100 * b.w / 2, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  var raf = 0;
+  function redraw() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; paint(); }); }
+  function paint() { var d = dim(), s = cv.width / d.w; cx.setTransform(s, 0, 0, s, 0, 0); drawScene(cx, d.w, d.h, true); updateFM(); }
+  function resizeStage() {
+    var d = dim(), area = $('area'), dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var aw = Math.max(120, area.clientWidth - 24), ah = Math.max(120, area.clientHeight - 8);
+    var cssW = Math.min(aw, ah * d.w / d.h), cssH = cssW * d.h / d.w;
+    cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px'; cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr); paint();
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { resizeStage(); }).observe($('area'));
+  window.addEventListener('resize', resizeStage);
+
+  /* ================= history ================= */
+  function snap() { return JSON.stringify({ fmt: S.fmt, bg: S.bg, layers: S.layers, sel: S.sel, frame: S.frame }); }
+  function commit() {
+    var s = snap(); if (hist[hpos] === s) return;
+    hist = hist.slice(0, hpos + 1); hist.push(s); if (hist.length > 60) hist.shift(); hpos = hist.length - 1;
+    histBtns(); renderStrip();
+  }
+  function restore(s) {
+    var o = JSON.parse(s); S.fmt = o.fmt; S.bg = o.bg; S.layers = o.layers; S.sel = o.sel; S.frame = o.frame;
+    $('fmtBtn').textContent = dim().label; resizeStage(); refreshUI(); histBtns();
+  }
+  function histBtns() { $('undo').disabled = hpos <= 0; $('redo').disabled = hpos >= hist.length - 1; }
+  $('undo').innerHTML = ico('undo'); $('redo').innerHTML = ico('redo');
+  $('undo').addEventListener('click', function () { if (hpos > 0) { hpos--; restore(hist[hpos]); } });
+  $('redo').addEventListener('click', function () { if (hpos < hist.length - 1) { hpos++; restore(hist[hpos]); } });
+
+  /* ================= frame designs ================= */
+  function mkB(fmt, P, grad) {
+    var d = DIM[fmt], W = d.w, H = d.h, reels = fmt === 'reels', out = [];
+    var B = { W: W, H: H, reels: reels, P: P, out: out, pad: reels ? 56 : 48 };
+    B.maxW = W - B.pad * 2;
+    B.rect = function (cx_, cy_, w, ht, fill, o) { var L = newShape('rect', { x: cx_ / W, y: cy_ / H, w: w / W, ar: ht / w, fill: fill, fr: true }); for (var k in (o || {})) L[k] = o[k]; out.push(L); return L; };
+    B.panel = function (cx_, cy_, w, ht, o) { var L = B.rect(cx_, cy_, w, ht, P.panel, o); if (grad) { L.grad = true; L.fill2 = shade(P.panel, P.panel === '#FFFFFF' ? -0.15 : -0.4); L.ang = 90; } return L; };
+    B.shape = function (kind, cx_, cy_, w, ht, fill, o) { var L = newShape(kind, { x: cx_ / W, y: cy_ / H, w: w / W, ar: ht / w, fill: fill, fr: true }); for (var k in (o || {})) L[k] = o[k]; out.push(L); return L; };
+    B.text = function (t, size, color, o) { var L = newText({ t: t, sz: size / W, color: color, fr: true }); for (var k in (o || {})) L[k] = o[k]; out.push(L); return L; };
+    B.box = function (L) { return box(L, W, H); };
+    B.at = function (L, cx_, cy_) { L.x = cx_ / W; L.y = cy_ / H; return L; };
+    B.left = function (L, left, cy_) { var b = box(L, W, H); L.x = (left + b.w / 2) / W; L.y = cy_ / H; return L; };
+    B.right = function (L, right, cy_) { var b = box(L, W, H); L.x = (right - b.w / 2) / W; L.y = cy_ / H; return L; };
+    B.tagH = function (size) { return C.tag.trim() ? size * 1.6 : 0; };
+    B.tag = function (size, o) { if (!C.tag.trim()) return null; return B.text(C.tag.trim(), size, P.tagText, Object.assign({ bgOn: true, bgc: P.tagBg }, o || {})); };
+    B.block = function (maxW, start, min, maxLines, font) {
+      var t = C.headline.trim(), words = t.split(/\s+/).filter(Boolean), hl = C.hl.trim(), hw = hl.split(/\s+/).filter(Boolean), n;
+      if (hl && t.slice(-hl.length) === hl) n = hw.length; else n = (!hl && words.length > 3) ? 2 : 0;
+      var normal = words.slice(0, words.length - n), high = words.slice(words.length - n);
+      function wrap(ws, size) {
+        mc.font = fontStr(font || 'hind', size); var sp = mc.measureText(' ').width, lines = [], cur = '', cw = 0;
+        ws.forEach(function (w) { var ww = mc.measureText(w).width; if (cur && cw + sp + ww > maxW) { lines.push(cur); cur = w; cw = ww; } else { cur = cur ? cur + ' ' + w : w; cw = cw + (cw ? sp : 0) + (cur === w ? ww - (cw ? 0 : 0) : ww); if (cur === w) cw = ww; } });
+        if (cur) lines.push(cur); return lines;
+      }
+      var size = start, lines;
+      for (; size >= min; size -= 4) {
+        lines = wrap(normal, size).map(function (s) { return { t: s, hl: false, size: size }; }).concat(wrap(high, size * 1.12).map(function (s) { return { t: s, hl: true, size: Math.round(size * 1.12) }; }));
+        if (lines.length <= maxLines) break;
+      }
+      if (size < min) { size = min; lines = wrap(normal, size).map(function (s) { return { t: s, hl: false, size: size }; }).concat(wrap(high, size * 1.12).map(function (s) { return { t: s, hl: true, size: Math.round(size * 1.12) }; })); }
+      var tot = 0; lines.forEach(function (l) { tot += l.size * 1.3; });
+      return { lines: lines, h: tot, font: font || 'hind' };
+    };
+    B.place = function (blk, x0, y0, align, o) {
+      o = o || {}; var y = y0;
+      blk.lines.forEach(function (l) {
+        var hh = l.size * 1.3, color = l.hl ? (o.hlColor || P.hl) : (o.color || P.text);
+        var L = B.text(l.t, l.size, color, { font: blk.font, align: align === 'center' ? 'center' : 'left', fx: o.fx || 'plain', c2: o.c2 || '#000000' });
+        if (o.lineBg) { L.bgOn = true; L.bgc = l.hl ? o.hlBg : o.lineBg; if (l.hl && o.hlText) L.color = o.hlText; L.sz = l.size / W; hh = l.size * 1.6; }
+        if (align === 'center') B.at(L, x0, y + hh / 2); else B.left(L, x0, y + hh / 2);
+        y += hh + (o.gap || 0);
+      });
+      return y;
+    };
+    B.blockH = function (blk, lineBg, gap) { var t = 0; blk.lines.forEach(function (l) { t += (lineBg ? l.size * 1.6 : l.size * 1.3) + (gap || 0); }); return t; };
+    B.brand = function (size, color, o) { var s = size; mc.font = fontStr('hind', s); while (mc.measureText(C.brand).width > B.maxW && s > 30) { s -= 4; mc.font = fontStr('hind', s); } return C.brand.trim() ? B.text(C.brand.trim(), s, color || P.text, o) : null; };
+    return B;
+  }
+  var DESIGNS = [
+    ['ক্লাসিক', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk, tg;
+      if (B.reels) {
+        blk = B.block(B.maxW, 92, 48, 4); var tH = B.tagH(52), top = 88 + tH + (tH ? 32 : 0) + B.blockH(blk) + 56 + 16;
+        B.panel(W / 2, top / 2, W, top); B.rect(W / 2, top - 8, W, 16, P.accent);
+        var y = 88; tg = B.tag(52); if (tg) { B.left(tg, pad, y + tH / 2); y += tH + 32; } B.place(blk, pad, y, 'left');
+        B.panel(W / 2, H - 143, W, 286); B.rect(W / 2, H - 286 + 8, W, 16, P.accent);
+        var br = B.brand(88, P.text); if (br) B.at(br, W / 2, H - 143 + 8);
+      } else {
+        blk = B.block(B.maxW, 80, 44, 3); var ph = 12 + 30 + B.blockH(blk) + 36, pt = H - ph;
+        B.panel(W / 2, H - ph / 2, W, ph); B.rect(W / 2, pt + 6, W, 12, P.accent); B.place(blk, pad, pt + 42, 'left');
+        tg = B.tag(40); if (tg) { var tb = B.box(tg); B.left(tg, pad, pt - tb.h / 2); }
+        var bt = B.brand(40, P.text); if (bt) { var bb = B.box(bt), bw = bb.w + 48, bh = bb.h + 22; B.panel(W - pad - bw / 2, 36 + bh / 2, bw, bh); B.rect(W - pad - bw / 2, 36 + bh - 3, bw, 6, P.accent); B.at(bt, W - pad - bw / 2, 36 + (bh - 6) / 2); }
+      }
+    }],
+    ['নিচে ফ্রেম', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad;
+      var blk = B.reels ? B.block(B.maxW, 88, 48, 5) : B.block(B.maxW, 76, 44, 3), tH = B.tagH(B.reels ? 50 : 40), ph = 40 + B.blockH(blk) + 44 + 14, pt = H - ph - (B.reels ? 150 : 0);
+      B.panel(W / 2, pt + ph / 2, W - 40, ph, { rad: 0.12, kind: 'round' }); B.rect(W / 2, pt + 7, W - 40, 14, P.accent, { kind: 'round', rad: 0.5 });
+      B.place(blk, W / 2, pt + 40, 'center');
+      var tg = B.tag(B.reels ? 50 : 40, { align: 'center' }); if (tg) B.at(tg, W / 2, pt - tH / 2 - 8);
+      var br = B.brand(B.reels ? 52 : 36, P.text, { bgOn: true, bgc: P.panel, fx: 'plain' }); if (br) { var bb = B.box(br); B.left(br, pad, 60 + bb.h / 2); }
+    }],
+    ['মাঝের ব্যান্ড', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW * 0.92, B.reels ? 84 : 66, 44, B.reels ? 4 : 3), bh = B.blockH(blk) + 70, cy_ = B.reels ? H * 0.62 : H * 0.6;
+      var band = B.panel(W / 2, cy_, W * 1.2, bh, { rot: -4 }); B.rect(W / 2, cy_ - bh / 2 - 4, W * 1.2, 10, P.accent, { rot: -4 });
+      B.place(blk, W / 2, cy_ - B.blockH(blk) / 2, 'center', {});
+      B.out.forEach(function (L) { if (L.type === 'text') L.rot = -4; });
+      var tg = B.tag(B.reels ? 50 : 38); if (tg) { var tb = B.box(tg); B.left(tg, pad, 90 + tb.h / 2); }
+      var br = B.brand(B.reels ? 64 : 40, '#FFFFFF', { fx: 'shadow' }); if (br) B.at(br, W / 2, H - (B.reels ? 130 : 50));
+    }],
+    ['বক্সে লাইন', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW * 0.95, B.reels ? 78 : 60, 40, B.reels ? 5 : 3), total = B.blockH(blk, true, 8);
+      var y0 = H - total - (B.reels ? 170 : 40);
+      var tg = B.tag(B.reels ? 46 : 36); if (tg) { var tb = B.box(tg); B.left(tg, pad, y0 - tb.h / 2 - 12); }
+      B.place(blk, pad, y0, 'left', { lineBg: P.panel, hlBg: P.hl, hlText: P.panel === '#FFFFFF' ? '#FFFFFF' : P.panel, gap: 8 });
+      var br = B.brand(B.reels ? 48 : 32, P.text, { bgOn: true, bgc: P.panel }); if (br) { var bb = B.box(br); B.right(br, W - pad, 70 + bb.h / 2); }
+    }],
+    ['হেলানো', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW * 0.84, B.reels ? 84 : 66, 44, B.reels ? 4 : 3), bh = B.blockH(blk) + 60, pw = W * 0.96, cy_ = H - bh / 2 - (B.reels ? 170 : 36);
+      B.shape('skew', W / 2, cy_, pw, bh, P.panel, B.out.length ? {} : {}); var sk = B.out[B.out.length - 1]; if (grad2(B)) { sk.grad = true; sk.fill2 = shade(P.panel, -0.4); sk.ang = 90; }
+      B.shape('skew', W / 2 - 12, cy_ + bh / 2 + 4, pw, 12, P.accent);
+      B.place(blk, W / 2, cy_ - B.blockH(blk) / 2, 'center');
+      var tg = B.tag(B.reels ? 48 : 36, { }); if (tg) { var tb = B.box(tg); B.shape('skew', pad + (tb.w + 70) / 2, cy_ - bh / 2 - tb.h / 2 - 6, tb.w + 70, tb.h, P.tagBg); tg.bgOn = false; B.left(tg, pad + 35, cy_ - bh / 2 - tb.h / 2 - 6); B.out.push(B.out.splice(B.out.indexOf(tg), 1)[0]); }
+      var br = B.brand(B.reels ? 52 : 34, '#FFFFFF', { fx: 'shadow' }); if (br) B.at(br, W / 2, B.reels ? H - 90 : 40);
+    }],
+    ['ব্রেকিং', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW * 0.9, B.reels ? 78 : 62, 44, B.reels ? 4 : 2), sh = B.blockH(blk) + 56, cy_ = H - sh / 2 - (B.reels ? 190 : 30);
+      B.panel(W / 2, cy_, W, sh); B.rect(W / 2, cy_ - sh / 2 + 5, W, 10, P.accent);
+      B.place(blk, pad, cy_ - B.blockH(blk) / 2, 'left');
+      var tg = B.tag(B.reels ? 52 : 40, { bgOn: false, color: P.tagText }); if (tg) { var tb = B.box(tg), pw = tb.w + 90, ph = tb.h + 14; var pent = B.shape('pentagon', pad - 10 + pw / 2, cy_ - sh / 2 - ph / 2 + 6, pw, ph, P.tagBg); B.out.splice(B.out.indexOf(pent), 1); B.out.splice(B.out.indexOf(tg), 0, pent); B.left(tg, pad + 14, cy_ - sh / 2 - ph / 2 + 6); }
+      var br = B.brand(B.reels ? 48 : 34, P.text, { bgOn: true, bgc: P.panel }); if (br) { var bb = B.box(br); B.right(br, W - pad, 70 + bb.h / 2); }
+    }],
+    ['বার্স্ট ব্যাজ', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW, B.reels ? 86 : 66, 44, B.reels ? 4 : 2), bh = B.blockH(blk) + 80, top = H - bh - (B.reels ? 150 : 0);
+      B.panel(W / 2, top + bh / 2, W, bh, { op: 0.94 });
+      B.place(blk, W / 2, top + 40, 'center');
+      var bs = B.reels ? 360 : 260; B.shape('burst', W - pad - bs / 2 + 10, top - bs / 2 + 40, bs, bs, P.tagBg, { rot: 10 });
+      var tg = B.tag(B.reels ? 52 : 38, { bgOn: false, align: 'center', color: P.tagText, rot: 10 }); if (tg) { tg.t = C.tag.trim().split(/\s+/).join('\n'); B.at(tg, W - pad - bs / 2 + 10, top - bs / 2 + 40); }
+      var br = B.brand(B.reels ? 52 : 34, '#FFFFFF', { fx: 'shadow' }); if (br) B.at(br, W / 2, B.reels ? H - 80 : 40);
+    }],
+    ['বর্ডার ফ্রেম', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, m = B.reels ? 26 : 20;
+      B.shape('rect', W / 2, H / 2, W - m * 2, H - m * 2, null, { bw: (B.reels ? 14 : 10) / W, bc: P.accent });
+      var blk = B.block(B.maxW * 0.92, B.reels ? 80 : 62, 42, B.reels ? 4 : 2), bh = B.blockH(blk) + 56, cy_ = H - bh / 2 - (B.reels ? 190 : 56);
+      B.panel(W / 2, cy_, W - m * 2 - 30, bh, { op: 0.96 }); B.place(blk, W / 2, cy_ - B.blockH(blk) / 2, 'center');
+      var tg = B.tag(B.reels ? 48 : 36); if (tg) { var tb = B.box(tg); B.left(tg, m + 30, m + 30 + tb.h / 2); }
+      var br = B.brand(B.reels ? 50 : 34, P.text, { bgOn: true, bgc: P.panel }); if (br) { var bb = B.box(br); B.right(br, W - m - 30, m + 30 + bb.h / 2); }
+    }],
+    ['শুধু লেখা', function (B) {
+      var P = B.P, W = B.W, H = B.H, pad = B.pad, blk = B.block(B.maxW, B.reels ? 96 : 74, 44, B.reels ? 5 : 3), tot = B.blockH(blk), y0 = H - tot - (B.reels ? 200 : 70);
+      B.place(blk, W / 2, y0, 'center', { color: '#FFFFFF', hlColor: P.hl === '#FFFFFF' ? '#FFD60A' : P.hl, fx: 'outline', c2: '#000000' });
+      var tg = B.tag(B.reels ? 50 : 38, { align: 'center' }); if (tg) { var tb = B.box(tg); B.at(tg, W / 2, y0 - tb.h / 2 - 16); }
+      var br = B.brand(B.reels ? 52 : 34, '#FFFFFF', { fx: 'shadow' }); if (br) B.at(br, W / 2, B.reels ? H - 90 : 40);
+    }]
+  ];
+  function grad2(B) { return C.grad; }
+  function buildDesign(i, fmt, forThumb) {
+    var P = PALETTES[C.pal] || PALETTES[0], B = mkB(fmt, P, C.grad);
+    try { DESIGNS[i][1](B); } catch (e) { console.error(e); }
+    B.out.forEach(function (L) { L.fr = true; });
+    return B.out;
+  }
+  function applyFrame(i, quiet) {
+    var layers = buildDesign(i, S.fmt);
+    S.layers = S.layers.filter(function (l) { return !l.fr; }).concat(layers);
+    S.frame = { design: i }; C.design = i; S.sel = null;
+    if (!quiet) commit();
+    refreshUI(); redraw();
+  }
+
+  /* ================= pointer interaction ================= */
+  var pts = {}, mode = 'none', g = null, moved = false, stroke = null;
+  function evPos(e) { var r = cv.getBoundingClientRect(), d = dim(); return { x: (e.clientX - r.left) / r.width * d.w, y: (e.clientY - r.top) / r.height * d.h }; }
+  function hitLayer(p) {
+    var d = dim(), k = curK();
+    for (var i = S.layers.length - 1; i >= 0; i--) {
+      var L = S.layers[i]; if (L.hide || L.lock) continue;
+      var b = box(L, d.w, d.h), r = L.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+      var dx = p.x - L.x * d.w, dy = p.y - L.y * d.h, lx = dx * c + dy * s, ly = -dx * s + dy * c, tol = 6 / k;
+      if (Math.abs(lx) <= b.w / 2 + tol && Math.abs(ly) <= b.h / 2 + tol) return L;
+    }
+    return null;
+  }
+  function hitHandle(L, p) { var hh = handles(L), tol = 28 / hh.k; function dist(a) { return Math.hypot(p.x - a.x, p.y - a.y); } if (dist(hh.rot) < tol) return 'rot'; if (dist(hh.scale) < tol) return 'scale'; return null; }
+  function getScale(L) { return L.type === 'text' ? L.sz : L.w; }
+  function setScale(L, v) { if (L.type === 'text') L.sz = clamp(v, 0.01, 0.6); else L.w = clamp(v, 0.03, 8); }
+  function startMove(L, p) { var d = dim(); g = { dx: L.x - p.x / d.w, dy: L.y - p.y / d.h }; mode = 'move'; }
+  function startPinch(L) {
+    var ids = Object.keys(pts), a = pts[ids[0]], b = pts[ids[1]];
+    g = { d0: Math.hypot(b.x - a.x, b.y - a.y) || 1, a0: Math.atan2(b.y - a.y, b.x - a.x), m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, v0: getScale(L), r0: L.rot, x0: L.x, y0: L.y }; mode = 'pinch';
+  }
+  function toUV(L, p) {
+    var d = dim(), b = box(L, d.w, d.h), r = L.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), dx = p.x - L.x * d.w, dy = p.y - L.y * d.h;
+    var lx = dx * c + dy * s, ly = -dx * s + dy * c; if (L.flip) lx = -lx;
+    return { u: (lx + b.w / 2) / b.w, v: (ly + b.h / 2) / b.h };
+  }
+  function ensureCut(L) {
+    if (cuts[L.id]) return cuts[L.id];
+    var im = imgs[L.imgId], n = natSize(im), sc = Math.min(1, 2560 / Math.max(n.w, n.h)), w = Math.round(n.w * sc), ht = Math.round(n.h * sc);
+    var c = document.createElement('canvas'); c.width = w; c.height = ht; c.getContext('2d').drawImage(im, 0, 0, w, ht);
+    var o = document.createElement('canvas'); o.width = w; o.height = ht; o.getContext('2d').drawImage(im, 0, 0, w, ht);
+    cuts[L.id] = c; origs[L.id] = o; cutVer[L.id] = 1; cutHist[L.id] = []; return c;
+  }
+  function pushCutHist(L) { var c = cuts[L.id], cc = document.createElement('canvas'); cc.width = c.width; cc.height = c.height; cc.getContext('2d').drawImage(c, 0, 0); var hs = cutHist[L.id]; hs.push(cc); if (hs.length > 6) hs.shift(); updateSheetIfCut(); }
+  function cutChanged(L) { cutVer[L.id] = (cutVer[L.id] || 0) + 1; delete procs[L.id]; redraw(); }
+  function brushSeg(L, a, b2) {
+    var c = ensureCut(L), x = c.getContext('2d'), A = toUV(L, a), B = toUV(L, b2), w = c.width, ht = c.height, size = ebrush / 100 * w;
+    var ax = A.u * w, ay = A.v * ht, bx = B.u * w, by = B.v * ht;
+    if (etool === 'erase') { x.save(); x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.lineWidth = size; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.restore(); }
+    else {
+      x.save(); x.beginPath(); var n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / (size / 4)));
+      for (var i = 0; i <= n; i++) { var px = ax + (bx - ax) * i / n, py = ay + (by - ay) * i / n; x.moveTo(px + size / 2, py); x.arc(px, py, size / 2, 0, Math.PI * 2); }
+      x.clip(); x.drawImage(origs[L.id], 0, 0); x.restore();
+    }
+    cutChanged(L);
+  }
+  function wandAt(L, p) {
+    var c = ensureCut(L), uv = toUV(L, p); if (uv.u < 0 || uv.u > 1 || uv.v < 0 || uv.v > 1) return;
+    pushCutHist(L);
+    var x = c.getContext('2d'), w = c.width, ht = c.height, id = x.getImageData(0, 0, w, ht), d = id.data, sx = Math.min(w - 1, Math.floor(uv.u * w)), sy = Math.min(ht - 1, Math.floor(uv.v * ht));
+    var si = (sy * w + sx) * 4; if (d[si + 3] === 0) { toast('এখানে আগেই মোছা'); return; }
+    var r0 = d[si], g0 = d[si + 1], b0 = d[si + 2], tol2 = Math.pow(etol * 4.4, 2), seen = new Uint8Array(w * ht), stack = new Int32Array(w * ht), sp = 0;
+    stack[sp++] = sy * w + sx; seen[sy * w + sx] = 1;
+    while (sp) {
+      var pi = stack[--sp], i4 = pi * 4, dr = d[i4] - r0, dg = d[i4 + 1] - g0, db = d[i4 + 2] - b0;
+      if (d[i4 + 3] === 0 || dr * dr + dg * dg + db * db > tol2) continue;
+      d[i4 + 3] = 0; var px = pi % w, py = (pi - px) / w;
+      if (px > 0 && !seen[pi - 1]) { seen[pi - 1] = 1; stack[sp++] = pi - 1; }
+      if (px < w - 1 && !seen[pi + 1]) { seen[pi + 1] = 1; stack[sp++] = pi + 1; }
+      if (py > 0 && !seen[pi - w]) { seen[pi - w] = 1; stack[sp++] = pi - w; }
+      if (py < ht - 1 && !seen[pi + w]) { seen[pi + w] = 1; stack[sp++] = pi + w; }
+    }
+    x.putImageData(id, 0, 0); cutChanged(L);
+  }
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
+    pts[e.pointerId] = evPos(e);
+    var ids = Object.keys(pts), L = selL(), p = pts[e.pointerId];
+    if (etool && L && L.type === 'image' && ids.length === 1) {
+      brushPos = p;
+      if (etool === 'wand') { wandAt(L, p); mode = 'none'; }
+      else { pushCutHist(L); stroke = { last: p }; mode = 'brush'; brushSeg(L, p, p); }
+      redraw(); return;
+    }
+    if (ids.length === 1) {
+      moved = false;
+      if (L && !L.lock) { var hh = hitHandle(L, p); if (hh) { var hd = handles(L); mode = hh; g = { d0: Math.hypot(p.x - hd.c.x, p.y - hd.c.y) || 1, v0: getScale(L) }; redraw(); return; } }
+      var hit = hitLayer(p);
+      if (hit) { if (hit.id !== S.sel) select(hit.id); startMove(hit, p); } else { mode = 'none'; if (S.sel !== null) select(null); }
+    } else if (ids.length === 2 && L && !L.lock) startPinch(L);
+    redraw();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    var p = evPos(e);
+    if (!pts[e.pointerId]) { if (etool) { brushPos = p; redraw(); } return; }
+    pts[e.pointerId] = p;
+    var L = selL(), d = dim();
+    if (mode === 'brush' && L) { brushPos = p; brushSeg(L, stroke.last, p); stroke.last = p; redraw(); return; }
+    if (!L || mode === 'none') return;
+    if (mode === 'move') {
+      var nx = p.x / d.w + g.dx, ny = p.y / d.h + g.dy;
+      guide.x = Math.abs(nx - 0.5) < 0.012; guide.y = Math.abs(ny - 0.5) < 0.012; L.x = guide.x ? 0.5 : nx; L.y = guide.y ? 0.5 : ny; moved = true;
+    } else if (mode === 'scale') { var hd = handles(L), dd = Math.hypot(p.x - hd.c.x, p.y - hd.c.y); setScale(L, g.v0 * dd / g.d0); moved = true; }
+    else if (mode === 'rot') {
+      var h2 = handles(L), a = Math.atan2(p.y - h2.c.y, p.x - h2.c.x) * 180 / Math.PI + 90; a = ((a + 540) % 360) - 180;
+      var n45 = Math.round(a / 45) * 45; if (Math.abs(a - n45) < 3) a = n45; L.rot = Math.round(a * 10) / 10; moved = true;
+    } else if (mode === 'pinch') {
+      var ids = Object.keys(pts); if (ids.length < 2) return;
+      var A = pts[ids[0]], B = pts[ids[1]], dist = Math.hypot(B.x - A.x, B.y - A.y), ang = Math.atan2(B.y - A.y, B.x - A.x), m = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      setScale(L, g.v0 * dist / g.d0); L.rot = Math.round((g.r0 + (ang - g.a0) * 180 / Math.PI) * 10) / 10; L.x = g.x0 + (m.x - g.m0.x) / d.w; L.y = g.y0 + (m.y - g.m0.y) / d.h; moved = true;
+    }
+    syncSheetValues(); redraw();
+  });
+  function endPtr(e) {
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    var ids = Object.keys(pts), L = selL();
+    if (ids.length === 0) { guide.x = guide.y = false; if (moved) commit(); mode = 'none'; moved = false; stroke = null; redraw(); }
+    else if (ids.length === 1 && L && mode === 'pinch') startMove(L, pts[ids[0]]);
+  }
+  cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+  cv.addEventListener('pointerleave', function () { if (etool && !Object.keys(pts).length) { brushPos = null; redraw(); } });
+  var wheelT = null;
+  cv.addEventListener('wheel', function (e) { var L = selL(); if (!L || L.lock) return; e.preventDefault(); setScale(L, getScale(L) * (e.deltaY < 0 ? 1.05 : 0.95)); syncSheetValues(); redraw(); clearTimeout(wheelT); wheelT = setTimeout(commit, 400); }, { passive: false });
+
+  /* ================= selection, tools, strip ================= */
+  function select(id) { S.sel = id; if (!id) etool = null; refreshUI(); redraw(); }
+  function layerName(L, i) {
+    if (L.type === 'text') return 'লেখা: ' + (String(L.t).split('\n')[0] || '(খালি)').slice(0, 14);
+    if (L.type === 'image') return L.bg ? 'ব্যাকগ্রাউন্ড ছবি' : 'ছবি';
+    return SHAPES[L.kind] || 'আকার';
+  }
+  function renderStrip() {
+    var s = $('strip'); s.textContent = '';
+    for (var i = S.layers.length - 1; i >= 0; i--) (function (L, i) {
+      var b = h('button', { cls: 'chip', type: 'button', 'aria-pressed': L.id === S.sel ? 'true' : 'false', text: (L.hide ? '🚫 ' : '') + layerName(L, i), on: { click: function () { select(L.id); } } });
+      s.appendChild(b);
+    })(S.layers[i], i);
+    if (!S.layers.length) s.appendChild(h('span', { cls: 'hint', text: 'এখনো কিছু নেই। নিচের টুল থেকে যোগ করুন।' }));
+  }
+  function tool(name, label, icon, fn, o) {
+    o = o || {};
+    return h('button', { cls: 'tool' + (o.danger ? ' danger' : ''), type: 'button', html: ico(icon) + '<span>' + label + '</span>', 'aria-pressed': o.on ? 'true' : 'false', disabled: o.disabled, on: { click: fn } });
+  }
+  function renderTools() {
+    var t = $('tools'); t.textContent = ''; var L = selL();
+    if (!L) {
+      [['auto', 'অটো', 'auto'], ['photo', 'ছবি', 'photo', function () { $('photoIn').click(); }], ['text', 'লেখা', 'text', addText], ['frame', 'ফ্রেম', 'frame'], ['badge', 'ব্যাজ', 'badge'], ['shape', 'আকার', 'shape'],
+       ['sticker', 'স্টিকার', 'sticker'], ['bg', 'ব্যাকগ্রাউন্ড', 'bg'], ['layers', 'স্তর', 'layers']].forEach(function (x) {
+        t.appendChild(tool(x[0], x[1], x[2], x[3] || function () { openSheet(x[0]); }, { on: sheet === x[0] }));
+      });
+      return;
+    }
+    t.appendChild(tool('back', 'ফিরুন', 'back', function () { select(null); closeSheet(); }));
+    var common = [];
+    if (L.type === 'text') common = [['t-text', 'লেখা', 'edit'], ['t-color', 'রঙ', 'color'], ['t-font', 'ফন্ট', 'font'], ['t-fx', 'ইফেক্ট', 'fx']];
+    else if (L.type === 'image') common = [['i-cut', 'কাটুন', 'cut'], ['i-filter', 'ফিল্টার', 'filter'], ['i-adj', 'অ্যাডজাস্ট', 'adjust'], ['i-mask', 'আকৃতি', 'mask']];
+    else common = [['s-fill', 'রঙ', 'color'], ['s-border', 'বর্ডার', 'border']];
+    common.push(['xform', 'মাপ', 'move']);
+    common.forEach(function (x) { t.appendChild(tool(x[0], x[1], x[2], function () { openSheet(x[0]); }, { on: sheet === x[0] })); });
+    t.appendChild(tool('dup', 'কপি', 'copy', dupSel)); t.appendChild(tool('layers', 'স্তর', 'layers', function () { openSheet('layers'); }, { on: sheet === 'layers' }));
+    t.appendChild(tool('del', 'মুছুন', 'trash', delSel, { danger: true }));
+  }
+  function refreshUI() { renderStrip(); renderTools(); if (sheet) renderSheet(); histBtns(); }
+  function dupSel() {
+    var L = selL(); if (!L) return; var c = JSON.parse(JSON.stringify(L)); c.id = nextId++; c.x = Math.min(0.95, c.x + 0.04); c.y = Math.min(0.95, c.y + 0.03); c.bg = false; c.fr = false;
+    if (cuts[L.id]) { var cc = document.createElement('canvas'); cc.width = cuts[L.id].width; cc.height = cuts[L.id].height; cc.getContext('2d').drawImage(cuts[L.id], 0, 0); cuts[c.id] = cc; origs[c.id] = origs[L.id]; cutVer[c.id] = 1; cutHist[c.id] = []; }
+    S.layers.splice(S.layers.indexOf(L) + 1, 0, c); S.sel = c.id; commit(); refreshUI(); redraw();
+  }
+  function delSel() { var L = selL(); if (!L) return; S.layers.splice(S.layers.indexOf(L), 1); S.sel = null; etool = null; commit(); closeSheet(); refreshUI(); redraw(); }
+  function addAndSelect(L, openName) { S.layers.push(L); S.sel = L.id; commit(); sheet = openName || null; refreshUI(); if (openName) openSheet(openName); redraw(); }
+  function addText() { loadFont('hind', 'নতুন লেখা').then(function () { addAndSelect(newText({ sz: 0.08 }), 't-text'); }); }
+
+  /* ================= floating menu ================= */
+  var fm = $('fm');
+  function fmBtn(t, fn, cls) { fm.appendChild(h('button', { type: 'button', cls: cls || '', text: t, on: { click: fn } })); }
+  fmBtn('এডিট', function () { var L = selL(); if (L) openSheetForce(L.type === 'text' ? 't-text' : L.type === 'image' ? 'i-cut' : 's-fill'); });
+  fmBtn('কপি', dupSel);
+  fmBtn('সামনে', function () { var L = selL(); if (!L) return; S.layers.splice(S.layers.indexOf(L), 1); S.layers.push(L); commit(); refreshUI(); redraw(); });
+  fmBtn('মুছুন', delSel, 'd');
+  function openSheetForce(n) { sheet = n; etool = null; $('sheet').hidden = false; renderSheet(); renderTools(); redraw(); }
+  function updateFM() {
+    var L = selL();
+    if (!L || etool || mode === 'move' || mode === 'scale' || mode === 'rot' || mode === 'pinch' || mode === 'brush') { fm.hidden = true; return; }
+    var d = dim(), b = box(L, d.w, d.h), r = L.rot * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), cr = cv.getBoundingClientRect(), ar = $('area').getBoundingClientRect(), k = cr.width / d.w;
+    var minY = 1e9, maxY = -1e9, sx = 0;
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { var lx = q[0] * b.w / 2, ly = q[1] * b.h / 2, X = L.x * d.w + lx * c - ly * s, Y = L.y * d.h + lx * s + ly * c; minY = Math.min(minY, Y); maxY = Math.max(maxY, Y); sx += X / 4; });
+    fm.hidden = false; var fw = fm.offsetWidth, fh = fm.offsetHeight;
+    var left = cr.left - ar.left + sx * k - fw / 2, top = cr.top - ar.top + minY * k - 38 - fh - 6;
+    if (top < 2) top = cr.top - ar.top + maxY * k + 22;
+    left = clamp(left, 2, ar.width - fw - 2); top = clamp(top, 2, ar.height - fh - 2);
+    fm.style.left = left + 'px'; fm.style.top = top + 'px';
+  }
+
+  /* ================= auto thumbnail ================= */
+  var COMBOS = [[0, 0], [1, 1], [4, 2], [3, 3], [5, 7], [2, 6], [6, 5], [7, 11], [0, 4], [8, 0], [1, 8], [3, 9]];
+  function avgLum() {
+    var L = S.layers.filter(function (l) { return l.type === 'image'; })[0]; if (!L) return 0.5;
+    var c = document.createElement('canvas'); c.width = c.height = 16; var x = c.getContext('2d'); x.drawImage(cuts[L.id] || imgs[L.imgId], 0, 0, 16, 16);
+    var d = x.getImageData(0, 0, 16, 16).data, t = 0; for (var i = 0; i < d.length; i += 4) t += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; return t / (d.length / 4) / 255;
+  }
+  function variantThumb(i, pal, tw) {
+    var d = dim(), th = Math.round(tw * d.h / d.w), c = document.createElement('canvas'); c.width = tw * 2; c.height = th * 2;
+    var x = c.getContext('2d'), keep = C.pal; x.setTransform(c.width / d.w, 0, 0, c.height / d.h, 0, 0); bgFill(x, d.w, d.h);
+    drawLayers(x, S.layers.filter(function (l) { return !l.fr; }), d.w, d.h);
+    C.pal = pal; drawLayers(x, buildDesign(i, S.fmt), d.w, d.h); C.pal = keep;
+    c.style.width = tw + 'px'; c.style.height = th + 'px'; return c;
+  }
+  function autoMake() {
+    if (!S.layers.some(function (l) { return l.type === 'image'; })) { toast('আগে ছবি দিন'); return; }
+    if (!C.headline.trim()) { toast('আগে শিরোনাম লিখুন'); return; }
+    var lum = avgLum(), order = COMBOS.slice();
+    if (lum > 0.55) order.sort(function (a, b) { return (PALETTES[a[1]].panel === '#FFFFFF' ? 1 : 0) - (PALETTES[b[1]].panel === '#FFFFFF' ? 1 : 0); });
+    COMBOS = order;
+    loadFont('hind', C.headline + C.tag + C.brand).then(function () { C.pal = order[0][1]; saveC(); applyFrame(order[0][0]); sheet = 'auto'; $('sheet').hidden = false; renderSheet(); toast('থাম্বনেইল তৈরি! নিচে আরও ভার্সন আছে'); });
+  }
+  function sheetAuto(body) {
+    var t = h('textarea', { 'aria-label': 'শিরোনাম', placeholder: 'শিরোনাম লিখুন' }); t.value = C.headline; t.addEventListener('input', function () { C.headline = t.value; C.hl = ''; });
+    body.appendChild(h('label', { cls: 'fld' }, [h('span', { cls: 'n', text: '১. শিরোনাম লিখুন' }), t]));
+    var r = h('div', { cls: 'row' });
+    [['ট্যাগ', 'tag'], ['চ্যানেলের নাম', 'brand']].forEach(function (x) { var i = h('input', { type: 'text', 'aria-label': x[0], placeholder: x[0] }); i.value = C[x[1]]; i.addEventListener('input', function () { C[x[1]] = i.value; saveC(); }); i.style.flex = '1 1 140px'; r.appendChild(i); });
+    body.appendChild(r);
+    var n = S.layers.filter(function (l) { return l.type === 'image'; }).length;
+    body.appendChild(h('div', { cls: 'row' }, [
+      h('button', { cls: 'btn', type: 'button', text: '২. ছবি দিন' + (n ? ' (' + bn(n) + 'টি আছে)' : ''), on: { click: function () { $('photoIn').click(); } } }),
+      h('button', { cls: 'btn pri', type: 'button', text: '৩. অটো বানান', on: { click: autoMake } })
+    ]));
+    if (n && S.frame) {
+      body.appendChild(h('span', { cls: 'n', text: 'পছন্দের ভার্সনে ট্যাপ করুন' }));
+      var gr = h('div', { cls: 'grid' }), tw = S.fmt === 'reels' ? 58 : 100;
+      COMBOS.forEach(function (cb) {
+        var btn = h('button', { cls: 'gi', type: 'button', 'aria-label': DESIGNS[cb[0]][0] + ' ' + PALETTES[cb[1]].n, on: { click: function () { C.pal = cb[1]; saveC(); applyFrame(cb[0]); renderSheet(); } } }, [variantThumb(cb[0], cb[1], tw), h('span', { text: DESIGNS[cb[0]][0] })]);
+        gr.appendChild(btn);
+      });
+      body.appendChild(gr);
+    }
+    body.appendChild(h('p', { cls: 'hint', text: 'এরপর যেকোনো লেখা বা ছবিতে ট্যাপ করলে পাশে এডিট, কপি, মুছুন বাটন আসবে।' }));
+  }
+
+  /* ================= sheets ================= */
+  var titles = { auto: 'অটো থাম্বনেইল', frame: 'ফ্রেম ডিজাইন', badge: 'ব্যাজ', shape: 'আকার', sticker: 'স্টিকার', bg: 'ব্যাকগ্রাউন্ড', layers: 'স্তর', 't-text': 'লেখা', 't-color': 'লেখার রঙ', 't-font': 'ফন্ট', 't-fx': 'ইফেক্ট',
+    'i-cut': 'ব্যাকগ্রাউন্ড কাটুন', 'i-filter': 'ফিল্টার', 'i-adj': 'অ্যাডজাস্ট', 'i-mask': 'আকৃতি ও বর্ডার', 's-fill': 'রঙ', 's-border': 'বর্ডার', xform: 'মাপ, ঘোরানো, স্বচ্ছতা', export: 'এক্সপোর্ট' };
+  function openSheet(name) { if (sheet === name) { closeSheet(); return; } sheet = name; if (name !== 'i-cut') etool = null; $('sheet').hidden = false; renderSheet(); renderTools(); }
+  function closeSheet() { sheet = null; etool = null; $('sheet').hidden = true; renderTools(); redraw(); cancelExport(); }
+  $('shDone').addEventListener('click', closeSheet);
+  var sync = [];
+  function syncSheetValues() { sync.forEach(function (f) { f(); }); }
+  function updateSheetIfCut() { if (sheet === 'i-cut') renderSheet(); }
+  function slider(label, min, max, step, get, set, fmt, commitOnChange) {
+    var out = h('output'), inp = h('input', { type: 'range', min: min, max: max, step: step });
+    function sy() { inp.value = get(); out.textContent = fmt ? fmt(get()) : bn(Math.round(get())); }
+    inp.addEventListener('input', function () { set(parseFloat(inp.value)); out.textContent = fmt ? fmt(parseFloat(inp.value)) : bn(Math.round(parseFloat(inp.value))); redraw(); });
+    inp.addEventListener('change', function () { if (commitOnChange !== false) commit(); });
+    sync.push(sy); sy();
+    return h('label', { cls: 'fld' }, [h('span', { cls: 'n' }, [h('span', { text: label }), out]), inp]);
+  }
+  function colorRow(label, get, set, o) {
+    o = o || {}; var inp = h('input', { type: 'color', 'aria-label': label }), row = h('div', { cls: 'row' }, [inp]);
+    inp.value = get(); inp.addEventListener('input', function () { set(inp.value); redraw(); }); inp.addEventListener('change', commit);
+    (o.sw || SW).forEach(function (c) { row.appendChild(h('button', { cls: 'sw', type: 'button', style: 'background:' + c, 'aria-label': c, on: { click: function () { set(c); inp.value = c; commit(); redraw(); } } })); });
+    sync.push(function () { inp.value = get(); });
+    return h('div', { cls: 'fld' }, [h('span', { cls: 'n', text: label }), row]);
+  }
+  function chips(opts, get, set, o) {
+    var row = h('div', { cls: 'row' });
+    Object.keys(opts).forEach(function (k) {
+      var b = h('button', { cls: 'btn' + (get() === k ? ' on' : ''), type: 'button', text: typeof opts[k] === 'string' ? opts[k] : opts[k][0], on: { click: function () { set(k); commit(); renderSheet(); redraw(); } } });
+      if (o && o.font) b.style.fontFamily = FONTS[k].name + ', sans-serif';
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function toggle(label, get, set) {
+    var b = h('button', { cls: 'btn' + (get() ? ' on' : ''), type: 'button', 'aria-pressed': get() ? 'true' : 'false', text: label, on: { click: function () { set(!get()); commit(); renderSheet(); redraw(); } } }); return b;
+  }
+  function renderSheet() {
+    var body = $('shBody'); body.textContent = ''; sync = []; $('shTitle').textContent = titles[sheet] || '';
+    var L = selL(), f = SHEETS[sheet]; if (!f) return;
+    if (/^(t|i|s)-/.test(sheet) || sheet === 'xform') { if (!L) { closeSheet(); return; } }
+    f(body, L);
+  }
+  function shapePreview(kind) {
+    var c = document.createElement('canvas'); c.width = 56; c.height = 40; var x = c.getContext('2d'); x.translate(28, 20); x.fillStyle = '#FFD60A';
+    shapePath(x, { kind: kind, rad: 0.3 }, 44, kind === 'ellipse' || kind === 'star' || kind === 'burst' ? 36 : 28); x.fill(); return c;
+  }
+  var SHEETS = {
+    frame: function (body) {
+      body.appendChild(h('label', { cls: 'fld' }, [h('span', { cls: 'n', text: 'শিরোনাম (লাইন নিজে ভাগ হবে, শেষের দুই শব্দ রঙিন)' }), (function () { var t = h('textarea'); t.value = C.headline; t.addEventListener('input', function () { C.headline = t.value; liveFrame(); }); return t; })()]));
+      var r = h('div', { cls: 'row' });
+      [['ট্যাগ', 'tag'], ['চ্যানেলের নাম', 'brand']].forEach(function (x) { var i = h('input', { type: 'text', 'aria-label': x[0], placeholder: x[0] }); i.value = C[x[1]]; i.addEventListener('input', function () { C[x[1]] = i.value; saveC(); liveFrame(); }); i.style.flex = '1 1 140px'; r.appendChild(i); });
+      body.appendChild(r);
+      var hi = h('input', { type: 'text', 'aria-label': 'রঙিন অংশ', placeholder: 'রঙিন অংশ নিজে ঠিক করুন (ঐচ্ছিক)' }); hi.value = C.hl; hi.addEventListener('input', function () { C.hl = hi.value; liveFrame(); }); body.appendChild(hi);
+      var pr = h('div', { cls: 'row' });
+      PALETTES.forEach(function (P, i) { pr.appendChild(h('button', { cls: 'sw', type: 'button', 'aria-label': P.n, 'aria-pressed': C.pal === i ? 'true' : 'false', style: 'background:linear-gradient(135deg,' + P.panel + ' 55%,' + P.accent + ' 55%)', on: { click: function () { C.pal = i; saveC(); liveFrame(); renderSheet(); } } })); });
+      body.appendChild(h('div', { cls: 'fld' }, [h('span', { cls: 'n', text: 'ফ্রেমের রঙ' }), pr]));
+      body.appendChild(toggle('গ্রেডিয়েন্ট', function () { return C.grad; }, function (v) { C.grad = v; saveC(); liveFrame(); }));
+      var gr = h('div', { cls: 'grid' });
+      DESIGNS.forEach(function (D, i) {
+        var d = dim(), tw = S.fmt === 'reels' ? 54 : 96, th = Math.round(tw * d.h / d.w), c = document.createElement('canvas'); c.width = tw * 2; c.height = th * 2;
+        var x = c.getContext('2d'); x.setTransform(c.width / d.w, 0, 0, c.height / d.h, 0, 0);
+        var g2 = x.createLinearGradient(0, 0, d.w, d.h); g2.addColorStop(0, '#7A8599'); g2.addColorStop(1, '#3D4658'); x.fillStyle = g2; x.fillRect(0, 0, d.w, d.h);
+        drawLayers(x, buildDesign(i, S.fmt), d.w, d.h);
+        c.style.width = tw + 'px'; c.style.height = th + 'px';
+        gr.appendChild(h('button', { cls: 'gi', type: 'button', 'aria-pressed': S.frame && S.frame.design === i ? 'true' : 'false', 'aria-label': D[0], on: { click: function () { loadFont('hind', C.headline + C.tag + C.brand).then(function () { applyFrame(i); renderSheet(); }); } } }, [c, h('span', { text: D[0] })]));
+      });
+      body.appendChild(gr);
+      body.appendChild(h('p', { cls: 'hint', text: 'ডিজাইন বা রঙ বদলালে আগের ফ্রেমের লেখা নতুন করে বসে। আপনার যোগ করা ছবি ও লেখা থাকবে।' }));
+    },
+    badge: function (body) {
+      var gr = h('div', { cls: 'grid' });
+      BADGES.forEach(function (B) {
+        gr.appendChild(h('button', { cls: 'gi', type: 'button', style: 'background:' + B[1] + ';color:' + B[2] + ';font-family:' + FONTS[B[3]].name + ',sans-serif;font-weight:700;padding:12px 4px', text: B[0], on: { click: function () { loadFont(B[3], B[0]).then(function () { addAndSelect(newText({ t: B[0], sz: 0.06, color: B[2], bgOn: true, bgc: B[1], font: B[3] }), 't-text'); }); } } }));
+      });
+      body.appendChild(gr);
+    },
+    shape: function (body) {
+      var gr = h('div', { cls: 'grid' });
+      Object.keys(SHAPES).forEach(function (k) { gr.appendChild(h('button', { cls: 'gi', type: 'button', on: { click: function () { addAndSelect(newShape(k, { fill: '#FFD60A', w: k === 'arrow' || k === 'ribbon' || k === 'pentagon' || k === 'skew' || k === 'rect' || k === 'round' ? 0.5 : 0.3, ar: k === 'ellipse' || k === 'star' || k === 'burst' ? 1 : (k === 'triangle' ? 0.9 : 0.35) }), 's-fill'); } } }, [shapePreview(k), h('span', { text: SHAPES[k] })])); });
+      body.appendChild(gr);
+    },
+    sticker: function (body) {
+      var gr = h('div', { cls: 'grid' });
+      EMOJIS.forEach(function (e) { gr.appendChild(h('button', { cls: 'gi emo', type: 'button', text: e, 'aria-label': e, on: { click: function () { addAndSelect(newText({ t: e, sz: 0.14, font: 'hind' }), 't-text'); } } })); });
+      body.appendChild(gr);
+    },
+    bg: function (body) {
+      var b = S.bg;
+      body.appendChild(colorRow('রঙ ১', function () { return b.c1; }, function (v) { b.c1 = v; }));
+      body.appendChild(toggle('গ্রেডিয়েন্ট', function () { return b.grad; }, function (v) { b.grad = v; }));
+      if (b.grad) { body.appendChild(colorRow('রঙ ২', function () { return b.c2; }, function (v) { b.c2 = v; })); body.appendChild(slider('কোণ', 0, 360, 5, function () { return b.ang; }, function (v) { b.ang = v; }, function (v) { return bn(Math.round(v)) + '°'; })); }
+      if (S.fmt === 'reels') body.appendChild(toggle('নিরাপদ জোন দেখান (আনুমানিক)', function () { return S.safe; }, function (v) { S.safe = v; }));
+      body.appendChild(h('p', { cls: 'hint', text: 'নিরাপদ জোন: ধূসর অংশ প্রোফাইল গ্রিডে কাটা পড়তে পারে, হলুদ অংশ নিচের ক্যাপশনের নিচে চাপা পড়তে পারে। মাপ আনুমানিক।' }));
+    },
+    layers: function (body) {
+      if (!S.layers.length) { body.appendChild(h('p', { cls: 'hint', text: 'এখনো কিছু নেই।' })); return; }
+      for (var i = S.layers.length - 1; i >= 0; i--) (function (L, i) {
+        var row = h('div', { cls: 'lrow' }, [
+          h('button', { cls: 'btn main' + (L.id === S.sel ? ' on' : ''), type: 'button', text: layerName(L, i), on: { click: function () { sheet = 'layers'; select(L.id); } } }),
+          h('button', { cls: 'btn', type: 'button', 'aria-label': 'ওপরে', text: '↑', disabled: i === S.layers.length - 1, on: { click: function () { var t = S.layers[i]; S.layers[i] = S.layers[i + 1]; S.layers[i + 1] = t; commit(); renderSheet(); redraw(); } } }),
+          h('button', { cls: 'btn', type: 'button', 'aria-label': 'নিচে', text: '↓', disabled: i === 0, on: { click: function () { var t = S.layers[i]; S.layers[i] = S.layers[i - 1]; S.layers[i - 1] = t; commit(); renderSheet(); redraw(); } } }),
+          h('button', { cls: 'btn' + (L.hide ? ' on' : ''), type: 'button', 'aria-label': 'লুকান', text: L.hide ? 'দেখান' : 'লুকান', on: { click: function () { L.hide = !L.hide; commit(); renderSheet(); redraw(); } } }),
+          h('button', { cls: 'btn' + (L.lock ? ' on' : ''), type: 'button', 'aria-label': 'তালা', text: L.lock ? 'খুলুন' : 'তালা', on: { click: function () { L.lock = !L.lock; commit(); renderSheet(); } } })
+        ]);
+        body.appendChild(row);
+      })(S.layers[i], i);
+    },
+    't-text': function (body, L) {
+      var t = h('textarea', { 'aria-label': 'লেখা' }); t.value = L.t;
+      t.addEventListener('input', function () { L.t = t.value; loadFont(L.font, L.t).then(redraw); redraw(); }); t.addEventListener('change', commit);
+      body.appendChild(t);
+      body.appendChild(slider('আকার', 1, 40, 1, function () { return L.sz * 100; }, function (v) { L.sz = v / 100; }));
+      body.appendChild(chips({ left: 'বাম', center: 'মাঝ', right: 'ডান' }, function () { return L.align; }, function (v) { L.align = v; }));
+    },
+    't-color': function (body, L) {
+      body.appendChild(colorRow('লেখার রঙ', function () { return L.color; }, function (v) { L.color = v; }));
+      body.appendChild(toggle('গ্রেডিয়েন্ট লেখা', function () { return L.tg; }, function (v) { L.tg = v; }));
+      if (L.tg) body.appendChild(colorRow('নিচের রঙ', function () { return L.tc2; }, function (v) { L.tc2 = v; }));
+      body.appendChild(toggle('পেছনে বক্স', function () { return L.bgOn; }, function (v) { L.bgOn = v; }));
+      if (L.bgOn) { body.appendChild(colorRow('বক্সের রঙ', function () { return L.bgc; }, function (v) { L.bgc = v; })); body.appendChild(slider('বক্সের কোণ', 0, 50, 1, function () { return L.bgr * 100; }, function (v) { L.bgr = v / 100; })); }
+    },
+    't-font': function (body, L) { body.appendChild(chips(FONTS, function () { return L.font; }, function (v) { L.font = v; loadFont(v, L.t).then(redraw); }, { font: true })); },
+    't-fx': function (body, L) {
+      body.appendChild(chips(FXS, function () { return L.fx; }, function (v) { L.fx = v; }));
+      if (L.fx === 'outline' || L.fx === 'glow') { body.appendChild(colorRow(L.fx === 'glow' ? 'গ্লোর রঙ' : 'আউটলাইনের রঙ', function () { return L.c2; }, function (v) { L.c2 = v; })); }
+      if (L.fx === 'outline') body.appendChild(slider('আউটলাইন মোটা', 3, 30, 1, function () { return L.ow * 100; }, function (v) { L.ow = v / 100; }));
+    },
+    'i-cut': function (body, L) {
+      var ai = h('button', { cls: 'btn pri', type: 'button', text: 'এআই দিয়ে ব্যাকগ্রাউন্ড মুছুন', on: { click: function () { aiRemove(L, ai, prog); } } }), prog = h('div', { cls: 'bar', hidden: true }, [h('i')]);
+      body.appendChild(ai); body.appendChild(prog);
+      body.appendChild(h('p', { cls: 'hint', text: 'এআই প্রথমবার মডেল নামাতে ইন্টারনেট লাগে (কয়েক সেকেন্ড থেকে মিনিট)। না চললে নিচের হাতের টুল ব্যবহার করুন।' }));
+      body.appendChild(chips({ erase: 'ব্রাশ দিয়ে মুছুন', restore: 'ব্রাশ দিয়ে ফেরান', wand: 'ট্যাপ করে মুছুন' }, function () { return etool; }, function (v) { etool = etool === v ? null : v; toast(etool ? 'ছবির ওপর আঙুল টানুন বা চাপুন' : 'সরানোর মোডে ফিরেছে'); }));
+      if (etool === 'wand') body.appendChild(slider('কতটা কাছাকাছি রঙ মুছবে', 5, 80, 1, function () { return etol; }, function (v) { etol = v; }, null, false));
+      else if (etool) body.appendChild(slider('ব্রাশের মাপ', 1, 40, 1, function () { return ebrush; }, function (v) { ebrush = v; }, null, false));
+      body.appendChild(h('div', { cls: 'row' }, [
+        h('button', { cls: 'btn', type: 'button', text: 'আগের অবস্থা', disabled: !(cutHist[L.id] && cutHist[L.id].length), on: { click: function () { var hs = cutHist[L.id], c = cuts[L.id]; var s = hs.pop(); c.getContext('2d').clearRect(0, 0, c.width, c.height); c.getContext('2d').drawImage(s, 0, 0); cutChanged(L); renderSheet(); } } }),
+        h('button', { cls: 'btn', type: 'button', text: 'সব ফেরান', disabled: !cuts[L.id], on: { click: function () { delete cuts[L.id]; delete origs[L.id]; delete procs[L.id]; etool = null; redraw(); renderSheet(); } } })
+      ]));
+      body.appendChild(h('p', { cls: 'hint', text: 'কাটা ছবিতে আউটলাইন ও ছায়া দিতে "আকৃতি" টুল ব্যবহার করুন।' }));
+    },
+    'i-filter': function (body, L) {
+      var gr = h('div', { cls: 'grid' });
+      Object.keys(FILTERS).forEach(function (k) {
+        var src = cuts[L.id] || imgs[L.imgId], n = natSize(src), c = document.createElement('canvas'); c.width = 72; c.height = Math.max(24, Math.round(72 * n.h / n.w)); var x = c.getContext('2d');
+        if (FILTER_OK && FILTERS[k][1]) x.filter = FILTERS[k][1]; x.drawImage(src, 0, 0, c.width, c.height);
+        gr.appendChild(h('button', { cls: 'gi', type: 'button', 'aria-pressed': L.filter === k ? 'true' : 'false', on: { click: function () { L.filter = k; commit(); renderSheet(); redraw(); } } }, [c, h('span', { text: FILTERS[k][0] })]));
+      });
+      body.appendChild(gr);
+    },
+    'i-adj': function (body, L) {
+      [['উজ্জ্বলতা', 'b', -60, 60], ['কনট্রাস্ট', 'c', -60, 60], ['রঙের উজ্জ্বলতা', 's', -100, 100], ['উষ্ণতা', 'w', -100, 100], ['ঝাপসা', 'bl', 0, 30], ['ধার (শার্পেন)', 'sh', 0, 100]].forEach(function (x) {
+        body.appendChild(slider(x[0], x[2], x[3], 1, function () { return L.adj[x[1]]; }, function (v) { L.adj[x[1]] = v; }));
+      });
+      body.appendChild(h('button', { cls: 'btn', type: 'button', text: 'অটো ঠিক করুন', on: { click: function () { L.adj.b = 6; L.adj.c = 12; L.adj.s = 15; L.adj.sh = 25; commit(); renderSheet(); redraw(); } } }));
+      body.appendChild(h('button', { cls: 'btn', type: 'button', text: 'রিসেট', on: { click: function () { L.adj = { b: 0, c: 0, s: 0, w: 0, bl: 0, sh: 0 }; L.filter = 'none'; commit(); renderSheet(); redraw(); } } }));
+    },
+    'i-mask': function (body, L) {
+      body.appendChild(chips({ rect: 'আয়তক্ষেত্র', circle: 'গোল' }, function () { return L.mask; }, function (v) { L.mask = v; }));
+      if (L.mask === 'rect') body.appendChild(slider('কোণ গোল', 0, 50, 1, function () { return L.rad * 100; }, function (v) { L.rad = v / 100; }));
+      body.appendChild(slider('বর্ডার', 0, 40, 1, function () { return L.bw * 1000; }, function (v) { L.bw = v / 1000; }));
+      body.appendChild(colorRow('বর্ডারের রঙ', function () { return L.bc; }, function (v) { L.bc = v; }));
+      body.appendChild(slider('কাটা ছবির আউটলাইন', 0, 40, 1, function () { return L.outW * 1000; }, function (v) { L.outW = v / 1000; }));
+      body.appendChild(colorRow('আউটলাইনের রঙ', function () { return L.outC; }, function (v) { L.outC = v; }));
+      body.appendChild(toggle('ছায়া', function () { return L.shadow; }, function (v) { L.shadow = v; }));
+    },
+    's-fill': function (body, L) {
+      body.appendChild(colorRow('ভরাট রঙ', function () { return L.fill || '#FFFFFF'; }, function (v) { L.fill = v; }));
+      body.appendChild(toggle('গ্রেডিয়েন্ট', function () { return L.grad; }, function (v) { L.grad = v; }));
+      if (L.grad) { body.appendChild(colorRow('রঙ ২', function () { return L.fill2; }, function (v) { L.fill2 = v; })); body.appendChild(slider('কোণ', 0, 360, 5, function () { return L.ang; }, function (v) { L.ang = v; })); }
+      if (L.kind === 'round') body.appendChild(slider('কোণ গোল', 0, 50, 1, function () { return L.rad * 100; }, function (v) { L.rad = v / 100; }));
+      body.appendChild(toggle('ছায়া', function () { return L.shadow; }, function (v) { L.shadow = v; }));
+    },
+    's-border': function (body, L) {
+      body.appendChild(slider('বর্ডার', 0, 40, 1, function () { return L.bw * 1000; }, function (v) { L.bw = v / 1000; }));
+      body.appendChild(colorRow('বর্ডারের রঙ', function () { return L.bc; }, function (v) { L.bc = v; }));
+    },
+    xform: function (body, L) {
+      body.appendChild(slider('আকার', 1, 300, 1, function () { return (L.type === 'text' ? L.sz : L.w) * 100; }, function (v) { setScale(L, v / 100); }, function (v) { return bn(Math.round(v)) + '%'; }));
+      body.appendChild(slider('ঘোরানো', -180, 180, 1, function () { return L.rot; }, function (v) { L.rot = v; }, function (v) { return bn(Math.round(v)) + '°'; }));
+      body.appendChild(slider('স্বচ্ছতা', 5, 100, 1, function () { return L.op * 100; }, function (v) { L.op = v / 100; }, function (v) { return bn(Math.round(v)) + '%'; }));
+      var r = h('div', { cls: 'row' }, [
+        h('button', { cls: 'btn', type: 'button', text: 'আড়াআড়ি মাঝে', on: { click: function () { L.x = 0.5; commit(); redraw(); } } }),
+        h('button', { cls: 'btn', type: 'button', text: 'খাড়া মাঝে', on: { click: function () { L.y = 0.5; commit(); redraw(); } } })
+      ]);
+      if (L.type === 'image') {
+        r.appendChild(h('button', { cls: 'btn', type: 'button', text: 'পুরো ক্যানভাস ভরুন', on: { click: function () { cover(L); commit(); renderSheet(); redraw(); } } }));
+        r.appendChild(toggle('উল্টান', function () { return L.flip; }, function (v) { L.flip = v; }));
+      }
+      body.appendChild(r);
+    },
+    auto: function (body) { sheetAuto(body); },
+    export: function (body) { renderExportSheet(body); }
+  };
+  function liveFrame() { saveC(); if (S.frame) { clearTimeout(liveFrame.t); liveFrame.t = setTimeout(function () { loadFont('hind', C.headline + C.tag + C.brand).then(function () { applyFrame(C.design, true); commit(); }); }, 250); } }
+
+  /* ---------- AI background removal (needs internet) ---------- */
+  var AI_URLS = ['https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.8/+esm', 'https://esm.sh/@imgly/background-removal@1.5.8'];
+  var aiFn = null;
+  async function aiRemove(L, btn, prog) {
+    btn.disabled = true; prog.hidden = false; var bar = prog.firstChild; bar.style.width = '5%'; toast('এআই চালু হচ্ছে… প্রথমবার একটু সময় লাগবে', 0);
+    try {
+      if (!aiFn) {
+        var lastErr = null;
+        for (var i = 0; i < AI_URLS.length && !aiFn; i++) { try { var m = await import(AI_URLS[i]); aiFn = m.removeBackground || m.default; } catch (e) { lastErr = e; } }
+        if (!aiFn) throw lastErr || new Error('load');
+      }
+      var im = imgs[L.imgId], n = natSize(im), sc = Math.min(1, 2048 / Math.max(n.w, n.h)), c0 = document.createElement('canvas'); c0.width = Math.round(n.w * sc); c0.height = Math.round(n.h * sc);
+      c0.getContext('2d').drawImage(im, 0, 0, c0.width, c0.height);
+      var inBlob = await new Promise(function (res) { c0.toBlob(res, 'image/png'); });
+      var outBlob = await aiFn(inBlob, { output: { format: 'image/png' }, progress: function (key, cur, tot) { if (tot) bar.style.width = Math.max(5, Math.round(cur / tot * 100)) + '%'; } });
+      var u = URL.createObjectURL(outBlob), res2 = new Image(); await new Promise(function (ok, no) { res2.onload = ok; res2.onerror = no; res2.src = u; });
+      ensureCut(L); pushCutHist(L);
+      var cc = cuts[L.id], x = cc.getContext('2d'); x.clearRect(0, 0, cc.width, cc.height); x.drawImage(res2, 0, 0, cc.width, cc.height);
+      cutChanged(L); toast('ব্যাকগ্রাউন্ড মোছা হয়েছে'); if (L.bg) { L.bg = false; }
+      renderSheet();
+    } catch (e) {
+      console.error(e); toast('এআই চালানো যায়নি। ইন্টারনেট দেখুন, বা হাতের টুল ব্যবহার করুন।', 4000); btn.disabled = false; prog.hidden = true;
+    }
+  }
+
+  /* ================= export ================= */
+  var ex = { res: '4k', fmt: 'jpg', yt2: true, blob: null, ready: false, seq: 0, timer: null, info: '' };
+  function renderExportSheet(body) {
+    var d = dim();
+    var rs = h('div', { cls: 'row' });
+    Object.keys(RES).forEach(function (k) {
+      var sc = RES[k] / Math.min(d.w, d.h) * (S.fmt === 'reels' ? 1 : 1), pw = Math.round(S.fmt === 'reels' ? RES[k] : RES[k] * 16 / 9), ph = Math.round(S.fmt === 'reels' ? RES[k] * 16 / 9 : RES[k]);
+      rs.appendChild(h('button', { cls: 'btn' + (ex.res === k ? ' on' : ''), type: 'button', text: ({ '4k': '৪কে', '2k': '২কে', hd: 'এইচডি' })[k] + ' ' + bn(pw) + '×' + bn(ph), on: { click: function () { ex.res = k; renderSheet(); queueExport(); } } }));
+    });
+    body.appendChild(h('div', { cls: 'fld' }, [h('span', { cls: 'n', text: 'মাপ' }), rs]));
+    body.appendChild(h('div', { cls: 'fld' }, [h('span', { cls: 'n', text: 'ফরম্যাট' }), chips({ jpg: 'জেপিজি (ছোট ফাইল)', png: 'পিএনজি (সর্বোচ্চ মান)' }, function () { return ex.fmt; }, function (v) { ex.fmt = v; queueExport(); })]));
+    if (S.fmt === 'yt' && ex.fmt === 'jpg') body.appendChild(toggle('ইউটিউবের ২ MB সীমায় আনুন', function () { return ex.yt2; }, function (v) { ex.yt2 = v; queueExport(); }));
+    var st = h('p', { cls: 'hint', id: 'exStat', text: ex.ready ? ex.info : 'ছবি তৈরি হচ্ছে…' });
+    var dl = h('button', { cls: 'btn pri', id: 'exDl', type: 'button', text: 'ডাউনলোড', disabled: !ex.ready, on: { click: doDownload } });
+    var row = h('div', { cls: 'row' }, [dl]);
+    try { var pr = new File([new Blob(['x'])], 'a.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [pr] })) row.appendChild(h('button', { cls: 'btn', id: 'exSh', type: 'button', text: 'গ্যালারিতে সেভ (শেয়ার)', disabled: !ex.ready, on: { click: doShare } })); } catch (e) {}
+    body.appendChild(st); body.appendChild(row);
+    if (!ex.ready && !ex.timer) queueExport();
+  }
+  function exStatus(t, ready) { var s = $('exStat'); if (s) s.textContent = t; var d = $('exDl'); if (d) d.disabled = !ready; var sh = $('exSh'); if (sh) sh.disabled = !ready; }
+  function queueExport() { ex.ready = false; ex.blob = null; exStatus('ছবি তৈরি হচ্ছে…', false); clearTimeout(ex.timer); ex.timer = setTimeout(function () { ex.timer = null; buildExport(); }, 250); }
+  function cancelExport() { ex.seq++; clearTimeout(ex.timer); ex.timer = null; }
+  function toBlobP(c, type, q) { return new Promise(function (res) { c.toBlob(res, type, q); }); }
+  async function buildExport() {
+    var seq = ++ex.seq, d = dim(), jobs = [];
+    S.layers.forEach(function (L) { if (L.type === 'text') jobs.push(loadFont(L.font, L.t)); });
+    await Promise.all(jobs); if (seq !== ex.seq) return;
+    var short = RES[ex.res], sc = short / Math.min(d.w, d.h), c = document.createElement('canvas'); c.width = Math.round(d.w * sc); c.height = Math.round(d.h * sc);
+    var x = c.getContext('2d'); x.setTransform(c.width / d.w, 0, 0, c.height / d.h, 0, 0); drawScene(x, d.w, d.h, false);
+    var b;
+    if (ex.fmt === 'png') b = await toBlobP(c, 'image/png');
+    else { b = await toBlobP(c, 'image/jpeg', 0.95); if (S.fmt === 'yt' && ex.yt2) { var qs = [0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.5]; for (var i = 0; b && b.size > YT_LIMIT && i < qs.length; i++) b = await toBlobP(c, 'image/jpeg', qs[i]); } }
+    if (seq !== ex.seq || !b) return;
+    ex.blob = b; ex.ready = true; ex.info = 'তৈরি: ' + bn(c.width) + '×' + bn(c.height) + ', ' + bn((b.size / 1048576).toFixed(1)) + ' MB'; ex.w = c.width; ex.h = c.height;
+    exStatus(ex.info, true);
+  }
+  function exName() { return 'thumbnail-' + dim().name + '-' + ex.res + '.' + (ex.fmt === 'png' ? 'png' : 'jpg'); }
+  function doDownload() {
+    if (!ex.blob) return; var a = document.createElement('a'); a.href = URL.createObjectURL(ex.blob); a.download = exName();
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); toast('ছবি ডাউনলোড হচ্ছে');
+  }
+  async function doShare() {
+    if (!ex.blob) return;
+    try { await navigator.share({ files: [new File([ex.blob], exName(), { type: ex.fmt === 'png' ? 'image/png' : 'image/jpeg' })] }); }
+    catch (err) { if (!err || err.name !== 'AbortError') toast('শেয়ার করা যায়নি। ডাউনলোড বাটন ব্যবহার করুন।'); }
+  }
+  $('exportBtn').addEventListener('click', function () { select(null); sheet = null; openSheet('export'); });
+
+  /* ================= wiring ================= */
+  $('fmtBtn').addEventListener('click', function () {
+    S.fmt = S.fmt === 'reels' ? 'yt' : 'reels'; $('fmtBtn').textContent = dim().label;
+    S.layers.forEach(function (l) { if (l.type === 'image' && l.bg) cover(l); });
+    if (S.frame) { loadFont('hind', C.headline + C.tag + C.brand).then(function () { applyFrame(C.design, true); resizeStage(); commit(); }); }
+    else { resizeStage(); commit(); }
+    toast(dim().label + ' মাপ'); if (sheet === 'frame' || sheet === 'export') renderSheet();
+  });
+  $('photoIn').addEventListener('change', function (e) {
+    Array.prototype.slice.call(e.target.files || []).forEach(function (f) {
+      var u = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var id = nextId++; imgs[id] = img; imgUrls[id] = u; var hasImg = S.layers.some(function (l) { return l.type === 'image'; });
+        var L = newImage(id, img.naturalWidth, img.naturalHeight, { bg: !hasImg });
+        if (!hasImg) { cover(L); S.layers.unshift(L); } else { L.w = 0.5; S.layers.push(L); }
+        S.sel = L.id; commit(); refreshUI(); redraw(); toast(hasImg ? 'ওভারলে ছবি যোগ হয়েছে' : 'ব্যাকগ্রাউন্ড ছবি বসেছে');
+      };
+      img.onerror = function () { toast('একটি ছবি খোলা যায়নি'); }; img.src = u;
+    });
+    e.target.value = '';
+  });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target && e.target.tagName; if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && selL()) { e.preventDefault(); delSel(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('redo') : $('undo')).click(); }
+  });
+
+  /* ================= start ================= */
+  loadFont('hind', C.headline + C.tag + C.brand + 'আউটলাইন').then(function () {
+    $('fmtBtn').textContent = dim().label; resizeStage();
+    var layers = buildDesign(0, S.fmt); S.layers = layers; S.frame = { design: 0 }; commit(); refreshUI(); redraw();
+    openSheetForce('auto');
+  });
+  window.__ts = { S: S, C: C, applyFrame: applyFrame };
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./service-worker.js').catch(function (e) { console.warn('Offline cache unavailable', e); }); });
+}
+</script>
+</body>
+</html>
